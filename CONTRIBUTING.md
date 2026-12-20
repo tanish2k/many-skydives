@@ -10,7 +10,7 @@ Can two participants keep separate targets, key state and pointer paths while a 
 
 ## What to report
 
-[Open a public issue](https://github.com/tanish2k/many-skydives/issues/new) with the following information.
+[Open a public issue](https://github.com/tanish2k/many-skydives/issues/new?template=replication.md) with the following information.
 
 - Give the commit, OS, processor family, display arrangement, controller and browser versions. Separate physical, live agent and simulated input.
 - Describe the expected action on each side and when each participant started and released. Say which window had native focus and how you checked it.

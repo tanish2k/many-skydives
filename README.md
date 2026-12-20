@@ -6,9 +6,9 @@ We asked two Skydive sessions to play [VĀYU](https://playtime.sh/vayu) together
 
 The lines looked right. The person watching saw the pointer jump between windows. Our test had measured the lines **after** the browser filtered the input.
 
-[Research report](research/README.md) · [Build and run](SETUP.md) · [Earlier work](research/PRIOR-ART.md) · [Measurements](research/METHODS.md) · [Source data](research/data/observations.json)
+[**Open the interactive report**](https://tanish2k.github.io/many-skydives/) · [Build and run](SETUP.md) · [Earlier work](research/PRIOR-ART.md) · [Measurements](research/METHODS.md) · [Source data](research/data/observations.json)
 
-![In the second live drag trial, 159 of 322 incoming samples missed their assigned pages. All 21 moves delivered after routing stayed on the guides.](research/share.png)
+[![In the second live drag trial, 159 of 322 incoming samples missed their assigned pages. All 21 moves delivered after routing stayed on the guides.](research/share.png)](https://tanish2k.github.io/many-skydives/)
 
 ## The question
 
@@ -62,7 +62,7 @@ Run `python3 research/verify.py` from the checkout with Python 3.9 or newer. Thi
 | Live continuous drag | 255 of 531 incoming samples were outside the assigned page across four paired strokes. Solo strokes had 0 of 21 outside. | Both paired attempts failed our isolation criterion. Counts include solo portions of the paired strokes. |
 | Direct page control | All 208 planned drag points matched. The checker detected both injected errors in a fifth trial. | Synthetic headless Chromium input. No Skydive or desktop pointer. |
 
-These results come from several builds. The current drag test flags incoming crossings even when the page path looks right. [Read the method and limitations.](research/METHODS.md)
+These results come from several builds. The current drag test flags incoming crossings even when the page path looks right. [Read the case study](research/README.md) and [check the method and limitations](research/METHODS.md).
 
 ## Why build a browser?
 
@@ -81,7 +81,7 @@ The browser cannot retrieve events sent only to another app. A source ID tells u
 
 **The open challenge** is to keep two different paths faithful while a person keeps working. Pause A while B turns. Release B while A continues. Reverse the roles. Give the person a way to stop either action.
 
-[Run the one-minute demo](DEMO.md) or [share a replication](CONTRIBUTING.md) with the requested, received and delivered paths where available. Tell us what you could not observe.
+[Run the one-minute demo](DEMO.md) or [share a replication](CONTRIBUTING.md). For a local test pattern, compare the requested, received and delivered paths where available. Tell us what you could not observe.
 
 ---
 

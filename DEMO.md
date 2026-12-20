@@ -1,6 +1,6 @@
 # Who gets the pointer?
 
-A one-minute walkthrough for the [interactive report](research/index.html). Open it in a browser from your checkout. The report shows saved measurements. It never controls the desktop. To demonstrate a fresh run, use the [local practice pages](SETUP.md#first-live-test) first.
+A one-minute walkthrough for the [interactive report](https://tanish2k.github.io/many-skydives/). For an offline presentation, open [research/index.html](research/index.html) in a browser from your checkout. The report shows saved measurements. It never controls the desktop. To demonstrate a fresh run, use the [local practice pages](SETUP.md#first-live-test) first.
 
 ## What to say and show
 

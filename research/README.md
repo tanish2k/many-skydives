@@ -8,7 +8,7 @@ One pair of lines looked perfect. The person watching saw the pointer jump betwe
 
 This is the evidence behind [Many Skydives](../README.md). You can [build Direct Browser](../SETUP.md) on a Mac or check the measurements on any computer with Python.
 
-[Explore the measurements](index.html) · [Read the history](PRIOR-ART.md) · [Check the methods](METHODS.md) · [Inspect the data](data/observations.json)
+[Explore the measurements](https://tanish2k.github.io/many-skydives/) · [Read the history](PRIOR-ART.md) · [Check the methods](METHODS.md) · [Inspect the data](data/observations.json)
 
 For a short walkthrough, see the [one-minute demo](../DEMO.md) and the [share graphic](share.png).
 
@@ -63,7 +63,7 @@ The app leaves the Mac key window in place during routed page input. It cannot r
 
 ## Recheck the numbers
 
-Open [the interactive report](index.html) locally. It uses embedded data and requires no account. With Python 3.9 or later, run the following command in this directory.
+Open [the interactive report](https://tanish2k.github.io/many-skydives/) or open [index.html](index.html) from your checkout. It uses embedded data and requires no account. With Python 3.9 or later, run the following command in this directory.
 
 ```sh
 python3 verify.py

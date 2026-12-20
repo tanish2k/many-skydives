@@ -119,6 +119,7 @@ If you use a test helper, inspect its source and the displayed prompts. Choose *
 | Both profiles recognized, browser missing | Start the build from this checkout. A browser from another folder can hold the single-instance lock. Save work and quit that copy normally before switching. |
 | The wrong side acts | Stop both tasks and release inputs. Reset pairing. Verify the first press and keep both pages unobstructed. |
 | The browser is ready but Shift goes elsewhere | Check the scene tap, pairing, and instrument keys option. The router can process only events delivered to Direct Browser. |
+| Chromium prints `SharedImageManager` or `Invalid mailbox` during a hidden tab test | On the test Mac these messages appeared while the browser checks passed. Check the exit status and each assertion. Save a reproducible failure even if other checks passed. |
 | No Node headers | Use a Node installation that includes development headers. Set `NODE_INCLUDE_DIR` to the directory containing `node_api.h` if necessary. |
 | App cannot be replaced | Quit that local build normally. Keep drafts and tabs safe. Rebuild in a fresh clone if the bundle has an unexpected identity. |
 
