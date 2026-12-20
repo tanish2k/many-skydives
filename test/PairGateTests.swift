@@ -13,6 +13,11 @@ import ApplicationServices
             }
             return BrowserStatus(run:run,appPid:12,paired:true,awaiting:true,coverage:visible,lanes:lanes)
         }
+        let folder=URL(fileURLWithPath:"/tmp/Many Skydives/build", isDirectory:true)
+        let expected=folder.appendingPathComponent("Direct Browser.app").path
+        precondition(siblingBrowser(of:folder).path==expected)
+        precondition(siblingBrowser(of:folder.appendingPathComponent("Skydive Typing Test.app")).path==expected)
+        precondition(browser.path==URL(fileURLWithPath:CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent("Direct Browser.app").standardizedFileURL.path)
         let valid=fixture()
         try valid.checkReady(beforeFirst:true,visibility:true)
         try fixture(pressed:[1,0],held:[true,false]).checkReady(beforeFirst:false,visibility:true)

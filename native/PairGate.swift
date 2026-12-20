@@ -18,7 +18,12 @@ let letters = ["A","B"]
 let home = FileManager.default.homeDirectoryForCurrentUser
 let managed = home.appendingPathComponent(".codex/skydive/Skydive.app").standardizedFileURL
 let bundled = URL(fileURLWithPath:"/Applications/ChatGPT.app/Contents/Resources/Skydive.app").standardizedFileURL
-let browser = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("Direct Browser.app").standardizedFileURL
+// Helpers are app bundles. The optional read-only test runs directly in build/.
+func siblingBrowser(of bundle: URL) -> URL {
+    let root = bundle.pathExtension == "app" ? bundle.deletingLastPathComponent() : bundle
+    return root.appendingPathComponent("Direct Browser.app").standardizedFileURL
+}
+let browser = siblingBrowser(of: Bundle.main.bundleURL)
 let skyID = "com.openai.sky.dive"
 let statusFile = home.appendingPathComponent("Library/Application Support/Many Skydives/latest.json")
 struct Stop: Error, LocalizedError {

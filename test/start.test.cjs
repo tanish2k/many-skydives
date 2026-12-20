@@ -31,3 +31,52 @@ test('the packaged browser has the release version and starts on local forms',()
  assert.equal(require('../package.json').version,require('../app/package.json').version)
  assert.match(readFileSync(join(__dirname,'../app/main.cjs'),'utf8'),/l\.tabs\.open\(LAB\[id\]\)/)
 })
+
+// Check the production entry point without opening a window or a real profile.
+function enter(acquired){
+ const events=[]
+ const location=join('scratch','Many Skydives')
+ const app={
+  setName:name=>assert.equal(name,'Direct Browser'),
+  enableSandbox:()=>events.push('sandbox'),
+  getPath:name=>{assert.equal(name,'appData');return 'scratch'},
+  setPath:(name,path)=>{
+   assert.equal(name,'userData');assert.equal(path,location)
+   events.push('use project profile')
+  },
+  requestSingleInstanceLock:()=>{events.push('check lock');return acquired},
+  quit:()=>events.push('quit')
+ }
+ const driver={}
+ const modules={
+  electron:{app},
+  'node:path':require('node:path'),
+  'node:fs':{mkdirSync(path,opts){
+   assert.equal(path,location);assert.equal(opts.mode,0o700);assert.equal(opts.recursive,true)
+   events.push('private directory')
+  }},
+  './main.cjs':{start(native){assert.equal(native,driver);events.push('start')}}
+ }
+ const filename=join(__dirname,'../app',require('../app/package.json').main)
+ require('node:vm').runInNewContext(readFileSync(filename,'utf8'),{
+  require(name){
+   if(name==='./Input.node'){events.push('load input');return driver}
+   assert.ok(Object.hasOwn(modules,name),name)
+   return modules[name]
+  }
+ },{filename})
+ return events
+}
+test('entry point claims its own profile before loading the native input module',()=>{
+ assert.deepEqual(enter(true),['sandbox','private directory','use project profile','check lock','load input','start'])
+})
+test('a second Direct Browser invocation exits without starting input',()=>{
+ assert.deepEqual(enter(false),['sandbox','private directory','use project profile','check lock','quit'])
+})
+test('both public practice prompts match the fixed Accessibility helper text',()=>{
+ const guide=readFileSync(join(__dirname,'../SETUP.md'),'utf8')
+ const swift=readFileSync(join(__dirname,'../native/PairGate.swift'),'utf8')
+ const prompts=[...guide.matchAll(/^> (Use only Direct Browser .*)$/gm)].map(m=>m[1])
+ assert.equal(prompts.length,2)
+ for(const prompt of prompts) assert.ok(swift.includes(JSON.stringify(prompt)))
+})
