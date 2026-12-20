@@ -1,0 +1,37 @@
+# Generated Mac applications and local build products
+/build/
+/node_modules/
+*.app/
+*.bundle/
+*.dmg
+*.icns
+*.node
+*.o
+*.dSYM/
+*.zip
+.DS_Store
+__pycache__/
+# No local profiles, telemetry, credentials, crash dumps or recordings
+.env
+.env.*
+.npmrc
+*.log
+*.jsonl
+*.sqlite*
+*.db
+*.plist
+*.p12
+*.cer
+*.key
+*.pem
+*.mov
+*.mp4
+*.m4a
+*.wav
+latest.json
+/Results/
+/profiles/
+/tmp/
+research/node_modules/
+research/package-lock.json
+research/package.json

@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Many Skydives — Who gets the pointer?</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#171a1d;--faint:#636660;--line:#d0d1ca;--blue:#1745d8;--rust:#b63b12;--orange:#ff7848;--ice:#96b9ff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #ae6304;outline-offset:4px}
+main,header,footer{width:min(1130px,90%);margin:auto}
+header,nav,.row,.modes,.pick,.mark{display:flex;align-items:center;gap:18px}
+header,.row{justify-content:space-between}
+header{min-height:78px;border-bottom:1px solid var(--ink)}
+header a,footer a{color:inherit}
+nav{font-size:14px;gap:24px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.mark{font-weight:670;gap:12px;letter-spacing:-.025em}
+.mono,.number,button,summary span,.meta{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.065em}
+.meta,.fine,.label{color:var(--faint)}
+.meta{font-weight:500}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:7%;align-items:end;padding:clamp(48px,6vw,80px) 0 46px}
+h1,h2,h3,h4,p,figure{margin:0}
+h1{font-size:clamp(68px,7.8vw,114px);letter-spacing:-.044em;word-spacing:.01em;line-height:1.01;font-weight:700;margin-top:17px}
+h1 em{color:var(--blue);font:italic 1.08em/.84 "Iowan Old Style",Georgia,serif;letter-spacing:-.05em}
+h2{font-size:clamp(35px,4vw,56px);letter-spacing:-.035em;line-height:1.08;font-weight:650;text-wrap:balance}
+h3{font-size:26px;letter-spacing:-.03em;line-height:1.2}
+h4{font-size:20px;line-height:1.3;letter-spacing:-.015em}
+.lead{font-size:clamp(20px,1.95vw,27px);line-height:1.3;letter-spacing:-.024em;margin:0 0 17px;font-weight:540}
+.fine{font-size:14px;line-height:1.5}
+.dotA,.dotB{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;background:var(--blue);color:white;font:700 13px/1 var(--mono)}
+.dotB{background:var(--rust)}
+.a{color:var(--blue)}.b{color:var(--rust)}
+section{scroll-margin-top:25px}
+.experiment{background:var(--ink);color:var(--paper);padding:clamp(20px,3vw,39px);border-radius:14px}
+.experiment .meta,.experiment .fine,.experiment .label{color:#c0c5c9}
+.modes{flex-wrap:wrap;gap:5px}
+button{border:1px solid #b6b9bb;padding:10px 13px;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0}
+button:hover{border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.experiment button{border-color:#52575a}
+.experiment button:hover{border-color:#b4babe}
+.experiment button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.experiment :focus-visible{outline-color:#ffcd83}
+.drag-grid{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin:32px 0 21px}
+.label{font-size:14px}
+.stat{font-size:clamp(46px,5.8vw,81px);font-weight:620;letter-spacing:-.04em;line-height:1.12;margin:5px 0}
+.stat b{font-weight:620;color:var(--orange)}
+.stat.blue b{color:var(--ice)}
+.stat span{font-size:.59em;color:#bdc3c8;font-weight:480;letter-spacing:-.04em}
+.bar{background:#454a4d;height:15px;border-radius:2px;overflow:hidden;margin:19px 0 9px}
+.bar>div{height:100%;background:var(--orange)}
+.bar.blue>div{background:var(--ice)}
+.caption{font-size:16px;line-height:1.43;letter-spacing:-.012em}
+.divider{padding-top:19px;border-top:1px solid #43474a}
+.divider p+p{margin-top:7px}
+.intro{padding:34px 0 65px;display:grid;grid-template-columns:1fr 1fr;gap:7%}
+.intro p{font-size:18px;letter-spacing:-.016em}
+.chapter{border-top:1px solid var(--ink);padding:42px 0 64px}
+.number{color:var(--blue);margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1.1fr;gap:7%;align-items:start}
+.copy p+p,.story p+p{margin-top:14px}
+.copy ul{padding-left:1.24em}
+.copy li+li{margin-top:10px}
+.keyviz{margin:35px 0 0;border:1px solid var(--line);border-radius:13px;padding:30px;background:#fffefa}
+.keys{display:grid;grid-template-columns:.76fr 1fr 1fr;gap:5%;margin-top:30px}
+.keys div{border-left:1px solid var(--line);padding-left:18px}
+.keys div:first-child{border:0;padding:0}
+.keys strong{font-size:clamp(28px,3.3vw,48px);line-height:1.1;letter-spacing:-.045em;display:block;margin-bottom:8px}
+.keyviz .row,.experiment .row{flex-wrap:wrap}
+.timing{margin:25px 0 8px 0}
+.edits{position:relative;margin-left:0;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;margin:11px 0}
+.track{position:relative;width:100%;height:25px;background:repeating-linear-gradient(90deg,#ededeb,#ededeb 1px,transparent 1px,transparent 10%);box-shadow:inset 0 0 0 1px #ececeb}
+.track .span{position:absolute;height:100%;background:currentColor;opacity:.08}
+.track i{position:absolute;top:3px;bottom:3px;width:2px;background:currentColor;transform:translateX(-1px)}
+.scale{margin:0 0 17px 42px;display:flex;justify-content:space-between;font:12px var(--mono);color:var(--faint)}
+.tag{font:500 13px/1.3 var(--mono)}
+.holds{margin:23px 0 14px;padding:22px 0;border-block:1px solid var(--line)}
+.holds .track{height:32px;background:#e7e8e3}
+.block{background:currentColor;position:absolute;height:100%;top:0}
+.block span{color:white;position:absolute;top:6px;left:11px;font:600 14px/1.4 var(--mono)}
+.bignum{font-weight:630;font-size:clamp(48px,6vw,85px);line-height:1;letter-spacing:-.04em;margin:9px 0 16px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:9%;border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:38px 0 25px}
+.explain div{border-top:2px solid;padding-top:16px}
+.explain h3{font-size:21px;margin:8px 0 9px}
+.explain p{font-size:16px}
+.history{display:grid;grid-template-columns:180px 1fr;gap:19px;border-top:1px solid var(--line);padding:16px 0;align-items:baseline}
+.history time{font:600 14px var(--mono)}
+.histlist{margin:34px 0 21px}
+.history p{max-width:730px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;font-size:22px;font-weight:610;letter-spacing:-.025em;display:flex;gap:15px;padding:19px 0;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:24px;color:var(--blue)}
+details[open]>summary::after{content:"−"}
+details[open]>summary{color:var(--blue)}
+.story{margin-bottom:44px}
+.story p,.story ol,.story ul{max-width:80ch}
+.story p,.story ol,.story ul,.story pre{margin-bottom:18px}
+.story h3,.story h4{margin:35px 0 14px}
+.story h5{font-size:18px;margin:27px 0 10px}
+.story li+li{margin-top:8px}
+code,pre{font-family:var(--mono);font-size:.9em}
+code{overflow-wrap:anywhere}pre{padding:18px;background:#e9e9e3;overflow:auto}
+.tablewrap{overflow:auto;margin:20px 0 30px}
+table{border-collapse:collapse;font-size:15px;line-height:1.45;min-width:640px;width:100%;text-align:left}
+td,th{vertical-align:top;padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{min-width:120px;width:22%}
+th{border-color:var(--ink)}
+.download{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:26px}
+.download a{display:flex;align-items:baseline;gap:15px;justify-content:space-between;flex-wrap:wrap;padding:15px 0;border-top:1px solid var(--line);font-weight:590;text-decoration:none}
+.download a:hover{text-decoration:underline}
+.download small{font:12px var(--mono);color:var(--faint)}
+footer{padding:19px 0 40px;border-top:1px solid;display:flex;gap:22px;justify-content:space-between;align-items:baseline}
+@media(max-width:820px){
+  .hero,.two,.intro{grid-template-columns:1fr;gap:24px}
+  h1 br{display:none}h1{font-size:clamp(62px,10.5vw,88px);line-height:1}
+  .hero{padding:40px 0 32px}.hero .lead{max-width:640px}
+  .explain{grid-template-columns:1fr;gap:23px}
+  .mark{font-size:15px}nav{gap:15px}
+  .drag-grid{gap:30px}.history{grid-template-columns:119px 1fr}
+}
+@media(max-width:590px){
+  body{font-size:16px}main,header,footer{width:91%}
+  header{align-items:flex-start;flex-direction:column;gap:11px;padding:18px 0}
+  nav{width:100%;justify-content:space-between;gap:8px;font-size:13px}
+  .meta,.mono,.number{font-size:11px}
+  .drag-grid,.keys,.download{grid-template-columns:1fr;gap:20px}
+  .drag-grid{margin:24px 0}
+  .keys{gap:13px;grid-template-columns:1fr 1fr}
+  .keys div:first-child{grid-column:span 2}
+  .keys div{padding:10px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .keys strong{font-size:30px}.keys .fine{font-size:13px}
+  .keyviz{padding:19px;margin-top:23px}
+  .modes{gap:4px}button{padding:10px;font-size:11px}
+  .experiment{padding:22px 17px}h1{font-size:clamp(56px,14.2vw,78px);max-width:6.7em}h1 br{display:block}
+  .lead{font-size:20px}.bar{margin-top:10px;height:12px}
+  .intro,.chapter{padding:27px 0 39px}.intro p{font-size:16px}
+  .history{grid-template-columns:1fr;gap:7px}.history time{color:var(--blue)}
+  summary{font-size:19px}
+  .ctrl{gap:16px}.bignum{font-size:43px}.caption{font-size:15px}
+  .download{gap:3px}.block span{font-size:12px;left:7px;top:8px}
+  footer{flex-wrap:wrap}td,th{padding:10px 13px 10px 0}
+}
+@media print{
+  body{font-size:11pt;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main,header,footer{width:100%}nav,.modes,.download{display:none}
+  .chapter,.intro{padding:22px 0}h1{font-size:58px}h2{font-size:32px}
+  .keyviz,.experiment,.history,.holds,tr,.ctrl,figure{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  table{min-width:0;font-size:9pt}.tablewrap{overflow:visible}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="mark"><svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true"><path fill="#1745d8" d="M1 1 24 16l-10 1 5 11-5 2-5-11-7 7z"/><path fill="#c34313" d="m43 33-23-15 10-1-5-11 5-2 5 11 7-7z"/></svg>Many Skydives <span class="meta">/ Research</span></div>
+<nav aria-label="Contents"><a href="#drag">Motion</a><a href="#keys">Focus</a><a href="#research">History</a><a href="#files">Data &amp; code</a></nav>
+</header>
+<main>
+<section class="hero">
+<div><div class="meta">macOS &nbsp; / &nbsp; December 2026</div><h1>Who gets<br> the <em>pointer?</em></h1></div>
+<div><p class="lead">Two AI agents played a duet on one Mac. Then we asked them to draw two straight lines.</p>
+<p>The lines looked right. The person watching saw the pointer jump across the screen. It took two measurements to explain how both could be true.</p></div>
+</section>
+<section id="drag" class="experiment" aria-label="Live drag trials">
+<div class="row"><div class="meta">Live &nbsp; / &nbsp; Direct Browser 1.10</div>
+<div class="modes" role="group" aria-label="Choose strokes">
+<button data-drag="0" aria-pressed="false">Solo</button><button data-drag="1" aria-pressed="false">Pair 1</button><button data-drag="2" aria-pressed="true">Pair 2</button><button data-drag="3" aria-pressed="false">Both pairs</button>
+</div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="drag-grid">
+<div><p class="label">Before filtering · outside assigned page</p><p class="stat" id="statIn"><b>159</b> <span>/ 322</span></p>
+<div class="bar" aria-hidden="true"><div id="barIn" style="width:49.38%"></div></div>
+<p id="msgIn" class="caption">49.4% of incoming drag samples were outside.</p></div>
+<div><p class="label">After routing · delivered moves on guide</p><p class="stat blue" id="statOut"><b>21</b> <span>/ 21</span></p>
+<div class="bar blue" aria-hidden="true"><div id="barOut" style="width:100%"></div></div>
+<p id="msgOut" class="caption">Every move the pages received was on the guide.</p></div>
+</div>
+<div class="divider"><p id="hold" class="caption">A3 + B2 &nbsp;·&nbsp; 6.785 seconds held together &nbsp;·&nbsp; no browser focus gains during overlap</p>
+<p class="fine">Counts cover complete strokes, including solo portions. The bars use different denominators. The browser can drop or combine samples before dispatch. We did not save the live coordinates.</p></div>
+</div>
+</section>
+<div class="intro"><p><strong>We scored the wrong thing.</strong> The test originally checked the finished lines. It rewarded a clean drawing even when incoming motion left the assigned page.</p>
+<p><strong>The challenge is still open.</strong> Both agents could keep a button down. Neither paired trial met our requirement for two independent, continuous paths.</p></div>
+<section id="keys" class="chapter">
+<div class="number">01 &nbsp; / &nbsp; Focus</div>
+<div class="two">
+<h2>One key window.<br>Two active pages.</h2>
+<div class="copy">
+<p>When the last person to click gets the next letter, two participants can type into the wrong field. On macOS, <a href="https://developer.apple.com/design/human-interface-guidelines/windows">only one window holds native keyboard focus</a>.</p>
+<p>We built a browser that checks which Skydive process sent each supported action. It routes that action to the assigned page. Both pages can act focused while the Mac keeps one key window.</p>
+</div></div>
+<figure class="keyviz">
+<div class="row">
+<div class="meta">Live &nbsp; / &nbsp; Direct Browser 1.7</div>
+<div class="modes" role="group" aria-label="Mac focus during typing">
+<button data-key="0" aria-pressed="false">Both behind</button><button data-key="1" aria-pressed="false">A toolbar</button><button data-key="2" aria-pressed="true">B toolbar</button>
+</div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="keys">
+<div><strong id="received">36 via B</strong><p class="fine">Native receiver</p></div>
+<div><strong class="a" id="keyA">17 to A</strong><p class="fine" id="whoA">Profile 1 · 16 edits + Tab</p></div>
+<div><strong class="b" id="keyB">19 to B</strong><p class="fine" id="whoB">Profile 2 · 18 edits + Tab</p></div>
+</div>
+<div class="timing" id="editChart" aria-hidden="true"></div>
+<p id="keySummary" class="caption">All 4 fields matched. Edit spans overlapped for 7.938 seconds.</p>
+</div>
+<figcaption class="fine">Each tick is a page edit. Shading spans the first to the last edit, including pauses. Nearby ticks can overlap. Neither browser gained focus during input.</figcaption>
+</figure>
+<p class="fine" style="margin-top:15px">Three completed runs, 12 matching fields, 55 of 108 actions redirected. One additional startup attempt produced no browser input. We used local practice forms.</p>
+</section>
+<section class="chapter" id="music">
+<div class="number">02 &nbsp; / &nbsp; The duet</div>
+<div class="two">
+<div><h2>Two held keys.<br>Two releases.</h2>
+<div class="holds">
+<div class="edits"><span class="dotA">A</span><div class="track a"><div class="block" style="left:0;width:100%"><span>6.018 s</span></div></div></div>
+<div class="edits"><span class="dotB">B</span><div class="track b"><div class="block" style="left:30.89%;width:67.02%"><span>4.033 s</span></div></div></div>
+<p class="fine" style="margin-top:14px">First overlapping Shift holds · Direct Browser 1.6</p>
+</div>
+<p class="fine">Key durations come from the hold timers. The event timestamps can differ by one millisecond.</p></div>
+<div class="copy"><p>In the <a href="https://playtime.sh/vayu">VĀYU</a> instrument, Shift controls breath. With B’s toolbar in front, both agents held Shift through B. The browser sent each hold to its own scene.</p>
+<p>The first overlap lasted <strong>4.033 seconds</strong>. B released and A continued for 125 milliseconds. In another overlap, A released first. B continued for 367 milliseconds.</p>
+<p>In an earlier touch performance, both pages signaled audio for about 14 seconds. Those are browser readings. The Shift test measured key state and breath.</p></div>
+</div></section>
+<section class="chapter" id="design">
+<div class="number">03 &nbsp; / &nbsp; Architecture</div>
+<div class="two"><h2>Why ship a browser?</h2>
+<div class="copy"><p>Two sessions let both agents reply at once. The browser gives each one a place to act. Our Mac prototype uses the same installed, unmodified Skydive app and one account.</p></div></div>
+<div class="explain">
+<div><span class="meta">01 / Swift</span><h3>Separate the sessions</h3><p>The launcher gives the second process a different local profile. The agents share a desktop. They have separate local session records.</p></div>
+<div><span class="meta">02 / AppKit</span><h3>Identify the sender</h3><p>A native module reads the source process ID of events that reach this app. A valid first press pairs each source with a window.</p></div>
+<div><span class="meta">03 / Chromium</span><h3>Target the page</h3><p>Two windows hold separate tabs, cookies, page focus and pressed controls. The browser sends supported actions to their assigned pages.</p></div>
+</div>
+<div class="two">
+<p class="fine">The optional Accessibility helpers move the Skydive panels and send fixed test prompts. The input module uses a local event monitor. It cannot reroute an event delivered only to another app.</p>
+<p class="fine">This profile workaround depends on undocumented behavior. We have not established simultaneous voice, general desktop isolation or uninterrupted human typing alongside Skydive.</p>
+</div></section>
+<section class="chapter" id="control">
+<div class="number">04 &nbsp; / &nbsp; A separate control experiment</div>
+<div class="two"><div><h2>What if we name the target first?</h2>
+<div class="ctrl"><div><div class="bignum a" id="cleanCount">208</div><p class="fine">of 208 planned points matched in four trials.</p></div>
+<div><div class="bignum b" id="badCount">2</div><p class="fine">of 2 intentional errors caught in a fifth trial.</p></div></div></div>
+<div class="copy"><p>We used <a href="https://playwright.dev/docs/pages">Playwright</a> to send known paths directly to two local Chromium pages. The paths had different pauses and a sharp turn. Each page kept its own button and Shift state.</p><p>Then we deliberately swapped a point on each path. The presses and releases still looked right. The path check caught both errors.</p>
+<p><strong>This was a headless test with generated input.</strong> It took the Mac desktop and Skydive out of the experiment. It shows what explicit targeting can do. We have no equivalent source of intended coordinates from the two live agents.</p></div></div>
+</section>
+<section id="research" class="chapter">
+<div class="number">05 &nbsp; / &nbsp; Selected history</div>
+<div class="two"><h2>We’ve shared screens for a long time.</h2><p>Researchers have been separating pointing, typing and permission to act for decades. Today, one of the participants can be software. Where should the separation happen?</p></div>
+<div class="histlist">
+<div class="history"><time>1968</time><p><a href="https://dougengelbart.org/pubs/video/fjcc68/Englebart%27s-1968-Transcription.html">Engelbart’s demo</a> gave a remote colleague a second marker. One participant kept control of the editor.</p></div>
+<div class="history"><time>1991–1999</time><p><a href="https://doi.org/10.1145/120782.120791">MMM</a> kept state for each user. <a href="https://www.cs.umd.edu/~bederson/images/pubs_pdfs/p286-stewart.pdf">Single Display Groupware</a> described people working together around one computer.</p></div>
+<div class="history"><time>2004–2005</time><p><a href="https://grouplab.cpsc.ucalgary.ca/grouplab/uploads/Publications/Publications/2004-SDGToolkitVideo.CSCW.pdf">SDGToolkit</a> and <a href="https://icculus.org/manymouse/">ManyMouse</a> let applications distinguish physical input sources. Games and researchers used that distinction.</p></div>
+<div class="history"><time>Window systems</time><p><a href="https://www.x.org/Development/Documentation/MPX/">Multi-Pointer X</a> paired virtual pointers with keyboards. Each pair could have its own cursor and focus.</p></div>
+<div class="history"><time>2012</time><p><a href="https://doi.org/10.1145/2305484.2305508">Schmid and colleagues</a> addressed multiple simultaneous pointers and focus points on third-party web pages.</p></div>
+<div class="history"><time>2026</time><p><a href="https://openai.com/index/codex-for-almost-everything/">Codex</a> describes parallel background computer use on a Mac. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows">Skydive</a> can pause when a human types or moves a mouse. The choice of controller matters.</p></div>
+</div>
+<details id="history"><summary>Earlier projects, current alternatives and sources</summary><div class="story"><p>A reader in 1968 could have asked our first question. At <strong>1:14:45</strong> in <a href="https://dougengelbart.org/pubs/video/fjcc68/Englebart%27s-1968-Transcription.html">Douglas Engelbart’s demonstration</a>, a second marker moved over the same text. The remote colleague could point. Engelbart kept the power to operate the editor. A few seconds later they discussed passing that power between them.</p>
+<p>That small distinction matters. A second arrow gives someone a way to say <em>there</em>. Collaboration also needs a way to decide <em>whose action</em> and <em>on what</em>.</p>
+<p>This is a selected history, reviewed on 20 December 2026. Papers describe experiments. Product pages describe their authors’ claims. We tested only the configurations in <a href="#methods">our lab notes</a>.</p>
+<h3 id="people-sharing-one-display">People sharing one display</h3>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Work</th>
+<th>What it gave each participant</th>
+<th>What to take from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1991 · Bier and Freeman, <a href="https://doi.org/10.1145/120782.120791">MMM</a> and the <a href="https://doi.org/10.1145/142750.143065">1992 demonstration</a></td>
+<td>The shared editor kept per-user state for simultaneous input.</td>
+<td>The document can be shared while interaction state belongs to each participant.</td>
+</tr>
+<tr>
+<td>1999 · Stewart, Bederson and Druin, <a href="https://www.cs.umd.edu/~bederson/images/pubs_pdfs/p286-stewart.pdf">Single Display Groupware</a></td>
+<td>Co-located people used multiple input devices with one shared display.</td>
+<td>There is a name and a research community for this problem. The number of screens is separate from the number of people acting.</td>
+</tr>
+<tr>
+<td><a href="https://www.cs.umd.edu/~bederson/images/pubs_pdfs/p500-hourcade.pdf">KidPad</a></td>
+<td>A drawing tool carried its own color and state. Two tools could combine effects.</td>
+<td>Avoid a global current tool. One person can draw while another erases or selects.</td>
+</tr>
+<tr>
+<td>2004 · Tse and Greenberg, <a href="https://grouplab.cpsc.ucalgary.ca/grouplab/uploads/Publications/Publications/2004-SDGToolkitVideo.CSCW.pdf">SDGToolkit</a></td>
+<td>Events identified individual mice and keyboards. Coordinates could be local to a window.</td>
+<td>Keep source identity and local coordinates together. A source ID alone cannot guarantee a correct path.</td>
+</tr>
+<tr>
+<td>2009 · <a href="https://www.microsoft.com/en-us/research/publication/a-mischief-of-mice-examining-childrens-performance-in-single-display-groupware-systems-with-1-to-32-mice/">A Mischief of Mice</a></td>
+<td>Groups of 1–32 children used separate cursors. Small shared targets caused more trouble than distributed tasks.</td>
+<td>Compare agents working in separate areas with agents converging on one small target.</td>
+</tr>
+<tr>
+<td>2010 · <a href="https://www.microsoft.com/en-us/research/publication/multiple-mouse-text-entry-single-display-groupware-2/">Multiple Mouse Text Entry</a> and <a href="https://www.microsoft.com/en-us/research/project/one-mouse-per-child/">One Mouse Per Child</a></td>
+<td>Classroom projects addressed the harder problem of entering text when each student has a mouse.</td>
+<td>Test the destination of every edit and Tab. A pointer count misses this failure.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="the-closest-early-browser-experiment">The closest early browser experiment</h4>
+<p>In 2012, <strong>Oliver Schmid, Agnes Lisowska Masson and Béat Hirsbrunner</strong> asked how several people could use different web pages on one display. Their <a href="https://doi.org/10.1145/2305484.2305508">EICS paper</a> described a forward proxy that added JavaScript to third-party pages. It addressed simultaneous pointers and multiple points of focus. The <a href="https://eics.acm.org/2012/pgrm/papers.html">conference program</a> lists the work.</p>
+<p>Direct Browser tackles a related problem at a different point. It identifies desktop processes at the app boundary and sends supported actions to separate Chromium targets. It does not give one ordinary text field two independent carets. Two people editing one object also need document-level conflict handling, as <a href="https://www.figma.com/blog/how-figmas-multiplayer-technology-works/">Figma’s multiplayer design</a> illustrates.</p>
+<h3 id="the-manymouse-branch">The ManyMouse branch</h3>
+<p>Ryan C. Gordon released <a href="https://icculus.org/manymouse/">ManyMouse</a> on 26 June 2005. The library lets a program distinguish physical devices. Its <a href="https://github.com/icculus/manymouse#readme">README</a> explains that the system cursor may still combine their input. The application must handle the independent streams.</p>
+<p><strong>Status matters.</strong> The <a href="https://github.com/icculus/manymouse">repository</a> was public and unarchived at review. Recent history includes a <a href="https://github.com/icculus/manymouse/commit/ce38c33ac7198dff2aa7653f8c1fddec94c31886">December 2026 project guidance edit</a> and an <a href="https://github.com/icculus/manymouse/commit/ef6dcd797e340070b9c3967097b67fa56acd8866">April 2026 policy change</a>. The preceding <a href="https://github.com/icculus/manymouse/commit/71493cc2b78701c8c56af1a9b0c6a21c5e06f5b9">September 2023 change</a> concerns X11. That history supports calling it a long-standing reference. It says little about support for a current Mac. We did not run it or include its code.</p>
+<h4 id="following-all-five-links-on-gordons-page">Following all five links on Gordon’s page</h4>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Evidence found</th>
+<th>Design lesson</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>World of Goo</strong></td>
+<td>Gordon lists it. A <a href="https://www.linux-community.de/ausgaben/linuxuser/2010/02/2d-spielespass-mit-world-of-goo/">2010 Linux account</a> describes an experimental setting for up to four mice. The writer did not enable it.</td>
+<td>One shared physical model gives participants a reason to act together. No claim about current releases.</td>
+</tr>
+<tr>
+<td><strong>ZSNES</strong></td>
+<td>Its <a href="https://zsnes-docs.sourceforge.net/html/gui.htm">own documentation</a> explains how two mice map to two emulated devices.</td>
+<td>Assign each source a stable port, even if both point at the same place.</td>
+</tr>
+<tr>
+<td><strong>Video Puppetry</strong></td>
+<td>Barnes and colleagues’ <a href="https://www.connellybarnes.com/work/publications/2008_puppet.pdf#page=7">2008 paper, page 7</a> describes tracking two targets with two mice as a comparison condition.</td>
+<td>Measure each path against a known target. The final picture hides drift and delay.</td>
+</tr>
+<tr>
+<td><strong>Nautamouse</strong></td>
+<td>Gordon <a href="https://icculus.org/manymouse/">credits a proof of concept</a>. We could not verify a surviving demonstration.</td>
+<td>Keep it in the record with an explicit evidence gap.</td>
+</tr>
+<tr>
+<td><strong>Hammerfight</strong></td>
+<td>Gordon credits ManyMouse. The <a href="https://store.steampowered.com/app/41100/Hammerfight/">game listing</a> describes mouse-driven physics and modes for up to four players.</td>
+<td>Continuous movement changes the result. A sequence of final clicks is a weak substitute.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two later examples show other ways to assign control. <a href="https://store.steampowered.com/app/2138410/Turnip_Mountain/">Turnip Mountain</a> assigns a mouse to each hand. <a href="https://cache-cache-team.itch.io/cache-cache">Cache-Cache</a> requires two mice and two back-to-back displays on one computer. The number of devices, participants and views can vary independently.</p>
+<p>ManyMouse works upstream, where a device still supplies distinct motion. Our prototype sees a process ID after an action reaches the browser. It can identify who sent a sample even when that sample is already outside the assigned page. Installing a multi-mouse library cannot manufacture two physical device streams from two software controllers.</p>
+<h3 id="who-should-own-focus">Who should own focus?</h3>
+<h4 id="the-window-system">The window system</h4>
+<p><a href="https://www.x.org/Development/Documentation/MPX/">Multi-Pointer X</a> is the closest architectural precedent. X.Org paired virtual pointers with keyboards. A pair can have a cursor and a keyboard focus. Legacy requests still need rules for choosing the relevant pointer. <a href="https://wayland.freedesktop.org/docs/book/Protocol.html">Wayland’s seat</a> groups devices with keyboard and pointer focus. Availability depends on the compositor and applications.</p>
+<p>These designs challenge the idea that a computer must have one pointer. They also suggest an interface for software. Give each participant an input context, with a target, position, buttons and keys. Give the person control over which tasks can use it.</p>
+<h4 id="the-mac-application">The Mac application</h4>
+<p>Apple exposes <a href="https://developer.apple.com/documentation/gamecontroller/gcmouse">multiple mouse devices</a> to programs. Ordinary AppKit interaction still has <a href="https://developer.apple.com/design/human-interface-guidelines/windows">one key window</a>. <a href="https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/EventArchitecture/EventArchitecture.html">Most key events</a> first go to that window’s first responder.</p>
+<p><a href="https://franxc.com/en/doublemouse/">DoubleMouse</a> shows how far a desktop overlay can go. Its author describes the second cursor borrowing the regular pointer to act. Version 1.3.0 lists limits on simultaneous drags and hover. In our human-plus-Skydive trial, a note ended when the other Chrome window took focus. The trial alone cannot identify the cause. <a href="https://www.mousemux.com/">MouseMux</a> offers another desktop approach on Windows. We did not test it.</p>
+<p>Our <a href="https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/MonitoringEvents/MonitoringEvents.html">local AppKit monitor</a> can inspect events in its own app. It uses the <a href="https://developer.apple.com/documentation/coregraphics/cgeventfield/eventsourceunixprocessid">event source process ID</a> as a routing clue. The process ID does not grant permission or prove intent. Events that go elsewhere remain outside its reach.</p>
+<h4 id="the-browser">The browser</h4>
+<ul>
+<li><a href="https://www.w3.org/TR/pointerevents3/">W3C Pointer Events</a> distinguishes active pointers. It also describes how mouse devices usually collapse into one pointer. Capture directs an existing pointer to an element. It cannot split a merged stream or assign a keyboard.</li>
+<li><a href="https://html.spec.whatwg.org/multipage/interaction.html#focus">HTML focus</a> distinguishes operating-system focus from the focused part of a page. The address bar can receive input while the intended field does not.</li>
+<li><a href="https://developer.chrome.com/docs/devtools/rendering/apply-effects/">Chrome focus emulation</a> can make a page behave as focused. It does not select a text field or redirect a physical keystroke.</li>
+<li><a href="https://www.electronjs.org/docs/latest/api/debugger">Electron’s debugger</a> provides a channel to a specific Chromium target. Direct Browser uses <a href="https://chromedevtools.github.io/devtools-protocol/tot/Input/">input dispatch</a> for mouse, touch and keyboard actions. Each page handles its own events.</li>
+<li><a href="https://www.w3.org/TR/webdriver2/#actions">WebDriver actions</a> model virtual input sources. <a href="https://playwright.dev/docs/pages">Playwright</a> lets code work with pages without bringing them to the front. <a href="https://developer.chrome.com/docs/extensions/reference/api/debugger">Chrome extensions</a> can attach to tab targets with permission.</li>
+</ul>
+<p>A custom browser makes sense <strong>for our current Skydive adapter</strong>. A controller that already names its tab and supplies page-local coordinates can start higher up. Ordinary Chrome could then be a viable host. Such a route would still need independent state, cancellation and a clear policy for conflicts.</p>
+<h3 id="current-computer-use-agents">Current computer-use agents</h3>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Work</th>
+<th>What the source describes</th>
+<th>What still needs a test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI, <a href="https://openai.com/index/codex-for-almost-everything/">Codex for (almost) everything</a></td>
+<td>Background computer use with an agent cursor and multiple agents working on a Mac.</td>
+<td>Whether two independent continuous drags retain their trajectories in our test. This is a different product from Skydive.</td>
+</tr>
+<tr>
+<td><a href="https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows">Skydive help</a></td>
+<td>Skydive can operate apps. Human typing or mouse input can pause it. Some actions can continue.</td>
+<td>Two concurrent profiles are our local observation. The guide provides no guarantee for this configuration.</td>
+</tr>
+<tr>
+<td><a href="https://tandemclick.com/guides/run-multiple-ai-agents-mac/">TandemClick</a></td>
+<td>The developer reports per-window input, parallel typing and separate drawing windows for tool-connected agents.</td>
+<td>Compare raw paths, accepted events and foreground human input under the same task. We have not reproduced the claims.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/jornkbz/cursormesh-mcp">CursorMesh</a></td>
+<td>Its project describes an extension and an agent tool server with colored cursors and separate tab groups in Chrome.</td>
+<td>A named-tab route is a useful alternative to our desktop input. Stock Skydive compatibility is unknown.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2607.22689">ParaGUIBench</a></td>
+<td>A 2026 preprint studies task coordination on separate desktop instances.</td>
+<td>Use separate desktops as a comparison. Their results cannot establish shared-desktop input fidelity.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-specific-research-claim">The specific research claim</h3>
+<p>Existing systems already support multiple devices, collaborative documents, background agent work and page-targeted browser control. Our contribution is a measured case study of <strong>two existing desktop controllers on a single Mac</strong>. The same system passed a keyboard test and failed a motion test.</p>
+<p>We propose three comparison points for others to reproduce. Assign identity before the shared desktop. Bind it again at the browser boundary. Compare both with the page’s actual response. Publish which points a system can observe. Mark the rest unknown.</p>
+</div></details>
+<details id="methods"><summary>Experiment log, limitations and replication protocol</summary><div class="story"><h3 id="research-question">Research question</h3>
+<p>Can two desktop agents keep separate actions on one Mac while another window holds keyboard focus? Can they each maintain a continuous trajectory?</p>
+<p>We treated these as different outcomes. We also separated what the operator saw, what the browser received and what a page accepted.</p>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Observation point</th>
+<th>Available in the live runs</th>
+<th>What it can establish</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent intent</td>
+<td>Instructions and some command outcomes. No complete sequence of requested points.</td>
+<td>We know the requested task. We cannot compute exact live path error relative to intent.</td>
+</tr>
+<tr>
+<td>Screen</td>
+<td>Operator observations and a separate rehearsal recording.</td>
+<td>Visible jumps and interface failures. The screen cannot identify the sender reliably.</td>
+</tr>
+<tr>
+<td>Native browser input</td>
+<td>Browser-local events with a recognized source process.</td>
+<td>Which process sent the sample, the associated native window and whether a drag sample fit its assigned page.</td>
+</tr>
+<tr>
+<td>Browser dispatch</td>
+<td>Actions after routing, filtering or combining samples.</td>
+<td>Which page the browser instructed. A valid button state can survive missing movement.</td>
+</tr>
+<tr>
+<td>Page and instrument</td>
+<td>Field changes, key and touch state, guide checks and browser audio flags.</td>
+<td>What the target actually reported. Audio flags do not establish what a listener heard.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-the-prototype-changed">How the prototype changed</h3>
+<p><strong>15–16 December 2026, local dates.</strong> One Apple M4 Mac mini, macOS 26.1, one macOS user, one ChatGPT sign-in. No VM. We did not change the signed Skydive application or its lock files.</p>
+<ol type="1">
+<li><strong>A person and Skydive in Chrome.</strong> The operator used a Magic Trackpad and DoubleMouse. The two pointers could click. One note stopped when the other window became active. The VĀYU code we inspected released its gesture on window blur, cancellation or lost capture. That is a plausible explanation for a stopped note. The original run lacked a complete event trace.</li>
+<li><strong>Two controllers.</strong> A renamed app copy exited even when launched first. Opening the managed app twice kept two processes alive. They used the same database. The operator reported serialized replies and a voice interruption when the other process submitted text. The lock did not explain the result.</li>
+<li><strong>Two local profiles.</strong> The launcher gave the second process its own data directory using a process-specific <code>CFFIXED_USER_HOME</code>. The two profiles held different databases and local reservation records. Typed output overlapped. The environment setting is undocumented for this product. A reservation is not a measure of voice connectivity.</li>
+<li><strong>One test pad, then two pages.</strong> The intermediate Duet Pads prototype kept a separate press and release for each process. Its two local instruments overlapped for 19.26 seconds of holds. Direct Browser later loaded the public instruments directly. The old pad is unnecessary for that path.</li>
+<li><strong>A useful failure.</strong> In Direct Browser 1.3, both stages held contacts for 16.558 seconds. A accepted only one move and eventually timed out. Of A’s 86 incoming movement events, 84 landed over B. Preserving the press concealed a frozen trajectory.</li>
+<li><strong>A live performance.</strong> In 1.4, the displayed counters reported 18.314 seconds with both stages held and 14.014 seconds with both sound flags active. Another integration of the same event transitions yields 14.104 seconds. We report about 14 seconds. The separate rehearsal movie had no audio track.</li>
+</ol>
+<p><strong>19–20 December.</strong> A physical click sometimes made the next Shift work. On one trial an action intended for A affected B. That gave us a reason to instrument the routing. We lack direct evidence for the cause of each early failure.</p>
+<ul>
+<li>The 1.6 build kept the selected pages logically focused. It routed supported key edges by source and protected a held key from a stray release.</li>
+<li>The 1.7 build added form typing. Later builds added visible tabs, separate persistent site storage and saved pairs of URLs. Persistent storage tests used synthetic cookies. Website sign-ins can expire.</li>
+<li>During the recorded travel rehearsal both agents researched parts of a trip. Figma stalled on sign-in and the tab limit. A shared whiteboard acquired stray marks. We did not complete a purchase or validate simultaneous Figma editing.</li>
+<li>In 1.10, the operator disputed a positive drag result. The original score checked the delivered page paths. We compared them with the upstream counters and corrected the conclusion.</li>
+</ul>
+<p>The panel mover uses macOS Accessibility to reposition the two real composers. Hover flicker and a lost position were observed. The fixed-prompt test helpers address each process separately. A successful Accessibility action did not always submit a request. These tools do not control browser focus.</p>
+<h3 id="live-measurements">Live measurements</h3>
+<h4 id="form-typing--direct-browser-17">Form typing · Direct Browser 1.7</h4>
+<p>Each session used a different practice form. A needed 16 edits plus Tab. B needed 18 edits plus Tab. Each had two exact-match fields. An incomplete attempt that produced no browser events sits outside the three completed runs.</p>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mac state during keys</th>
+<th>Profile on A / B</th>
+<th>Receiver for 36 actions</th>
+<th style="text-align: right;">Redirected</th>
+<th style="text-align: right;">Edits on A / B</th>
+<th style="text-align: right;">Fields</th>
+<th style="text-align: right;">Edit-span overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both in background</td>
+<td>1 / 2</td>
+<td>A</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">16 / 18</td>
+<td style="text-align: right;">4 of 4</td>
+<td style="text-align: right;">7.607 s</td>
+</tr>
+<tr>
+<td>A toolbar</td>
+<td>2 / 1</td>
+<td>A</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">16 / 18</td>
+<td style="text-align: right;">4 of 4</td>
+<td style="text-align: right;">4.833 s</td>
+</tr>
+<tr>
+<td>B toolbar</td>
+<td>1 / 2</td>
+<td>B</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">16 / 18</td>
+<td style="text-align: right;">4 of 4</td>
+<td style="text-align: right;">7.938 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The receiver is the native window associated with the arriving event. It can differ from the key window and the destination. No browser window gained focus during the measured input in these completed runs.</p>
+<p>The editing interval runs from a page’s first edit through its last edit. Its intersection with the other page’s interval includes pauses. In run two, nine edits arrived between 7,417 and 7,636 ms. Two carried the same millisecond timestamp. This is evidence of interleaving at the receiver’s time resolution. It does not measure human typing alongside the agents.</p>
+<h4 id="vāyu-shift--direct-browser-16">VĀYU Shift · Direct Browser 1.6</h4>
+<p>Both sessions tapped and released a scene. B’s toolbar held native focus. A and B each received the appropriate Shift action despite both arriving through B. A held for 6.018 seconds and B for 4.033 seconds. Both gauges individually reached 100%. Those peak values lack simultaneous timestamps.</p>
+<p>In the first overlap, B released first and A continued for 125 ms. In another overlap lasting 1.178 seconds, A released first and B continued for 367 ms. Both are in the same eight-hold trace. The first pair appears only once in the extract. Timestamp and duration clocks differ by up to one millisecond.</p>
+<h4 id="straight-line-test--direct-browser-110">Straight-line test · Direct Browser 1.10</h4>
+<p>Two live sessions each attempted three vertical strokes in local pads. A began 9.914 seconds before B. A1 and B3 ran entirely alone. Six buttons released normally.</p>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Full strokes</th>
+<th style="text-align: right;">Shared hold</th>
+<th style="text-align: right;">Outside / incoming</th>
+<th style="text-align: right;">Delivered on guide</th>
+<th style="text-align: right;">Browser focus gains during overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 alone</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0 / 7</td>
+<td style="text-align: right;">7 / 7</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>A2 + B1</td>
+<td style="text-align: right;">4.220 s</td>
+<td style="text-align: right;">96 / 209</td>
+<td style="text-align: right;">20 / 21</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>A3 + B2</td>
+<td style="text-align: right;">6.785 s</td>
+<td style="text-align: right;">159 / 322</td>
+<td style="text-align: right;">21 / 21</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>B3 alone</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0 / 14</td>
+<td style="text-align: right;">9 / 9</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>A focus gain occurred in B during A1. We cannot claim zero focus changes for the whole run.</p>
+<p><strong>Incoming</strong> counts left-drag samples associated with a recognized sender while its test stroke was live. <strong>Outside</strong> includes a miss on the assigned viewport or invalid local coordinates. It need not mean that the other page received input. We have per-stroke counts, not the path coordinates.</p>
+<p><strong>Delivered</strong> counts moves that the page reported after browser processing. Between the start and end targets, the guide allowed 32 CSS pixels on either side of the center line. All 58 dispatched moves across the six strokes matched page observations. One went off guide. We cannot match each of the 531 paired incoming samples to a particular delivered move.</p>
+<p><strong>What failed.</strong> The intended task stayed within each page. Both paired attempts registered outside samples, and the operator saw a pointer travel between windows. That fails our continuous isolation criterion. The available records cannot assign blame to Skydive, macOS, event translation or the browser geometry. They also cannot tell how often these failures occur across machines.</p>
+<h3 id="a-control-anyone-can-run">A control anyone can run</h3>
+<p>The <a download="control.cjs" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgbm9kZQovLyBBIHBvc2l0aXZlIGNvbnRyb2wgYW5kIGEgZGVsaWJlcmF0ZSBlcnJvci4gTm8gbGl2ZSBhZ2VudCBvciBkZXNrdG9wIGlucHV0LgovLyBVc2UgYSBkaXNwb3NhYmxlIGJyb3dzZXIgY29udGV4dC4gT25seSBsb2NhbGx5IHN1cHBsaWVkIG1hcmt1cCBpcyBsb2FkZWQuCid1c2Ugc3RyaWN0Jwpjb25zdCB7IGNocm9taXVtIH0gPSByZXF1aXJlKCdwbGF5d3JpZ2h0JykKY29uc3QgYXNzZXJ0ID0gcmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0JykKY29uc3QgbmFtZXMgPSBbJ0EnLCAnQiddCmNvbnN0IHdhaXQgPSBtcyA9PiBuZXcgUHJvbWlzZShyZXNvbHZlID0+IHNldFRpbWVvdXQocmVzb2x2ZSwgbXMpKQoKYXN5bmMgZnVuY3Rpb24gbWFrZVBhZ2UoY29udGV4dCkgewogIGNvbnN0IHBhZ2UgPSBhd2FpdCBjb250ZXh0Lm5ld1BhZ2UoKQogIGF3YWl0IHBhZ2Uuc2V0Q29udGVudCgnPCFkb2N0eXBlIGh0bWw+PHN0eWxlPmh0bWwsYm9keXttYXJnaW46MH1tYWlue3dpZHRoOjM2MHB4O2hlaWdodDozMDBweDt0b3VjaC1hY3Rpb246bm9uZTt1c2VyLXNlbGVjdDpub25lfTwvc3R5bGU+PG1haW4+PC9tYWluPjxpbnB1dD48aW5wdXQ+JykKICBhd2FpdCBwYWdlLmV2YWx1YXRlKCgpID0+IHsKICAgIGNvbnN0IHBhZCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ21haW4nKQogICAgY29uc3Qgc3RhdGUgPSB3aW5kb3cucHJvYmUgPSB7IGVkZ2VzOiBbXSwgcG9pbnRzOiBbXSwgZG93bjogZmFsc2UsIHNoaWZ0OiBmYWxzZSwgZmF1bHRzOiBbXSB9CiAgICBwYWQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcmRvd24nLCBlID0+IHsKICAgICAgaWYgKHN0YXRlLmRvd24gfHwgZS5idXR0b25zICE9PSAxKSBzdGF0ZS5mYXVsdHMucHVzaCgnYmFkIHByZXNzJykKICAgICAgc3RhdGUuZWRnZXMucHVzaCgncHJlc3MnKQogICAgICBzdGF0ZS5kb3duID0gdHJ1ZQogICAgICBwYWQuc2V0UG9pbnRlckNhcHR1cmUoZS5wb2ludGVySWQpCiAgICB9KQogICAgcGFkLmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJtb3ZlJywgZSA9PiB7CiAgICAgIGlmICghc3RhdGUuZG93bikgcmV0dXJuCiAgICAgIGlmIChlLmJ1dHRvbnMgIT09IDEgfHwgIXBhZC5oYXNQb2ludGVyQ2FwdHVyZShlLnBvaW50ZXJJZCkpIHN0YXRlLmZhdWx0cy5wdXNoKCdidXR0b24gb3IgY2FwdHVyZSBsb3N0JykKICAgICAgc3RhdGUucG9pbnRzLnB1c2goW2UuY2xpZW50WCwgZS5jbGllbnRZXSkKICAgIH0pCiAgICBwYWQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcnVwJywgKCkgPT4gewogICAgICBzdGF0ZS5lZGdlcy5wdXNoKCdyZWxlYXNlJykKICAgICAgc3RhdGUuZG93biA9IGZhbHNlCiAgICB9KQogICAgcGFkLmFkZEV2ZW50TGlzdGVuZXIoJ2xvc3Rwb2ludGVyY2FwdHVyZScsICgpID0+IHsKICAgICAgaWYgKHN0YXRlLmRvd24pIHN0YXRlLmZhdWx0cy5wdXNoKCdlYXJseSBsb3NzIG9mIGNhcHR1cmUnKQogICAgfSkKICAgIHBhZC5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyY2FuY2VsJywgKCkgPT4gc3RhdGUuZmF1bHRzLnB1c2goJ2NhbmNlbCcpKQogICAgZm9yIChjb25zdCBldmVudCBvZiBbJ2tleWRvd24nLCAna2V5dXAnXSkgewogICAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcihldmVudCwgZSA9PiB7CiAgICAgICAgaWYgKGUua2V5ICE9PSAnU2hpZnQnKSByZXR1cm4KICAgICAgICBzdGF0ZS5zaGlmdCA9IGV2ZW50ID09PSAna2V5ZG93bicKICAgICAgICBzdGF0ZS5lZGdlcy5wdXNoKHN0YXRlLnNoaWZ0ID8gJ3NoaWZ0IGRvd24nIDogJ3NoaWZ0IHVwJykKICAgICAgfSkKICAgIH0KICB9KQogIHJldHVybiBwYWdlCn0KCmZ1bmN0aW9uIHBvaW50KGksIHN0ZXApIHsKICAvLyBTZXBhcmF0ZSB3YXZlZm9ybXMuIFN0ZXAgMTQgaW5jbHVkZXMgYSByZWFsLCBpbnRlbnRpb25hbCB0dXJuLgogIGNvbnN0IGNlbnRlciA9IGkgPyAyNjEgOiA3OQogIGNvbnN0IHdhdmUgPSBNYXRoLnJvdW5kKDI5ICogTWF0aC5zaW4oc3RlcCAqIChpID8gMC43NiA6IDAuNDMpKSkKICByZXR1cm4gW2NlbnRlciArIHdhdmUgKyAoc3RlcCA9PT0gMTQgPyAzNSA6IDApLCAyMiArIHN0ZXAgKiA3XQp9Cgphc3luYyBmdW5jdGlvbiB0cmlhbChicm93c2VyLCBzdGFydCwgZW5kLCBpbmplY3QpIHsKICBjb25zdCBjb250ZXh0ID0gYXdhaXQgYnJvd3Nlci5uZXdDb250ZXh0KHtvZmZsaW5lOnRydWUsIHZpZXdwb3J0Ont3aWR0aDozNjAsIGhlaWdodDozODB9fSkKICB0cnkgewogICAgY29uc3QgcGFnZXMgPSBbYXdhaXQgbWFrZVBhZ2UoY29udGV4dCksIGF3YWl0IG1ha2VQYWdlKGNvbnRleHQpXQogICAgY29uc3QgZXhwZWN0ZWQgPSBbW10sIFtdXQogICAgY29uc3QgZ2V0ID0gaSA9PiBwYWdlc1tpXS5ldmFsdWF0ZSgoKSA9PiB3aW5kb3cucHJvYmUpCiAgICBhc3luYyBmdW5jdGlvbiBtb3ZlKGksIHN0ZXApIHsKICAgICAgZXhwZWN0ZWRbaV0ucHVzaChwb2ludChpLHN0ZXApKQogICAgICAvLyBJbiB0aGUgbmVnYXRpdmUgY29udHJvbCwgZ2l2ZSBlYWNoIHBhZ2Ugb25lIHBvaW50IGZyb20gdGhlIG90aGVyIGN1cnZlLgogICAgICBjb25zdCBzb3VyY2UgPSBpbmplY3QgJiYgc3RlcCA9PT0gMTYgPyAxLWkgOiBpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLm1vdmUoLi4ucG9pbnQoc291cmNlLHN0ZXApKQogICAgfQogICAgYXN5bmMgZnVuY3Rpb24gcmVsZWFzZShpKSB7CiAgICAgIGF3YWl0IHBhZ2VzW2ldLmtleWJvYXJkLnVwKCdTaGlmdCcpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLnVwKCkKICAgIH0KICAgIGZvciAoY29uc3QgaSBvZiBbc3RhcnQsIDEtc3RhcnRdKSB7CiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLm1vdmUoLi4ucG9pbnQoaSwwKSkKICAgICAgYXdhaXQgcGFnZXNbaV0ubW91c2UuZG93bigpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLmtleWJvYXJkLmRvd24oJ1NoaWZ0JykKICAgIH0KICAgIGZvciAoY29uc3QgaSBvZiBbMCwxXSkgewogICAgICBjb25zdCBzdGF0ZSA9IGF3YWl0IGdldChpKQogICAgICBhc3NlcnQub2soc3RhdGUuZG93biAmJiBzdGF0ZS5zaGlmdCwgJ0JvdGggcGFnZXMgbXVzdCBob2xkIGJvdGggY29udHJvbHMnKQogICAgfQogICAgZm9yIChsZXQgc3RlcD0xOyBzdGVwPD0yODsgc3RlcCsrKSB7CiAgICAgIC8vIFN0YWdnZXJlZCBwYXVzZXMgdGVzdCB3aGV0aGVyIHRoZSBvdGhlciBwYWdlIGNhbiBrZWVwIG1vdmluZy4KICAgICAgY29uc3QgYWN0aXZlID0gc3RlcD49NyAmJiBzdGVwPD0xMCA/IFsxXSA6IHN0ZXA+PTE5ICYmIHN0ZXA8PTIyID8gWzBdIDogWzAsMV0KICAgICAgYXdhaXQgUHJvbWlzZS5hbGwoYWN0aXZlLm1hcChpPT5tb3ZlKGksc3RlcCkpKQogICAgICBhd2FpdCB3YWl0KDE4KQogICAgfQogICAgYXdhaXQgcmVsZWFzZShlbmQpCiAgICBjb25zdCBzdXJ2aXZvciA9IGF3YWl0IGdldCgxLWVuZCkKICAgIGFzc2VydC5vayhzdXJ2aXZvci5kb3duICYmIHN1cnZpdm9yLnNoaWZ0LCAnUGVlciByZWxlYXNlIGVuZGVkIHRoZSBvdGhlciBob2xkJykKICAgIGZvciAobGV0IHN0ZXA9Mjk7IHN0ZXA8PTMyOyBzdGVwKyspIGF3YWl0IG1vdmUoMS1lbmQsc3RlcCkKICAgIGF3YWl0IHJlbGVhc2UoMS1lbmQpCiAgICBjb25zdCBtZWFzdXJlbWVudHMgPSBbXQogICAgZm9yIChjb25zdCBpIG9mIFswLDFdKSB7CiAgICAgIGNvbnN0IHN0YXRlID0gYXdhaXQgZ2V0KGkpCiAgICAgIGFzc2VydC5kZWVwRXF1YWwoc3RhdGUuZWRnZXMsWydwcmVzcycsJ3NoaWZ0IGRvd24nLCdzaGlmdCB1cCcsJ3JlbGVhc2UnXSkKICAgICAgYXNzZXJ0LmRlZXBFcXVhbChzdGF0ZS5mYXVsdHMsW10pCiAgICAgIGFzc2VydC5vayghc3RhdGUuZG93biAmJiAhc3RhdGUuc2hpZnQpCiAgICAgIGFzc2VydC5lcXVhbChzdGF0ZS5wb2ludHMubGVuZ3RoLGV4cGVjdGVkW2ldLmxlbmd0aCwnTW92ZSBjb3VudCBjaGFuZ2VkJykKICAgICAgY29uc3Qgd3JvbmcgPSBzdGF0ZS5wb2ludHMuZmlsdGVyKChbeCx5XSxqKT0+eCE9PWV4cGVjdGVkW2ldW2pdWzBdIHx8IHkhPT1leHBlY3RlZFtpXVtqXVsxXSkubGVuZ3RoCiAgICAgIGFzc2VydC5lcXVhbCh3cm9uZyxpbmplY3Q/MTowLCdQYXRoIGNoZWNrIHJldHVybmVkIGFuIHVuZXhwZWN0ZWQgbWlzbWF0Y2ggY291bnQnKQogICAgICBtZWFzdXJlbWVudHMucHVzaCh7cGFnZTpuYW1lc1tpXSxtb3ZlczpzdGF0ZS5wb2ludHMubGVuZ3RoLHdyb25nfSkKICAgIH0KCiAgICBhd2FpdCBQcm9taXNlLmFsbChwYWdlcy5tYXAoYXN5bmMgcD0+cC5sb2NhdG9yKCdpbnB1dCcpLmZpcnN0KCkuZm9jdXMoKSkpCiAgICBmb3IgKGNvbnN0IFthLGJdIG9mIFtbJ2QnLCdyJ10sWydpJywnZSddLFsndicsJ2UnXSxbJ2UnLCdmJ10sWydUYWInLCdUYWInXSxbJzEnLCc5J11dKSB7CiAgICAgIGF3YWl0IFByb21pc2UuYWxsKFtwYWdlc1swXS5rZXlib2FyZC5wcmVzcyhhKSxwYWdlc1sxXS5rZXlib2FyZC5wcmVzcyhiKV0pCiAgICB9CiAgICBjb25zdCB0ZXh0ID0gYXdhaXQgUHJvbWlzZS5hbGwocGFnZXMubWFwKHA9PnAubG9jYXRvcignaW5wdXQnKS5ldmFsdWF0ZUFsbCh4cz0+eHMubWFwKHg9PngudmFsdWUpKSkpCiAgICBhc3NlcnQuZGVlcEVxdWFsKHRleHQsW1snZGl2ZScsJzEnXSxbJ3JlZWYnLCc5J11dKQogICAgcmV0dXJuIHtjb25kaXRpb246aW5qZWN0PydpbnRlbnRpb25hbCBlcnJvcic6J2RpcmVjdCcsZmlyc3REb3duOm5hbWVzW3N0YXJ0XSxmaXJzdFVwOm5hbWVzW2VuZF0sCiAgICAgICAgICAgIHBhZ2VzOm1lYXN1cmVtZW50cyxpbmRlcGVuZGVudFJlbGVhc2U6dHJ1ZSxtYXRjaGVkRmllbGRzOjR9CiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGNvbnRleHQuY2xvc2UoKQogIH0KfQoKYXN5bmMgZnVuY3Rpb24gbWFpbigpIHsKICBjb25zdCBicm93c2VyID0gYXdhaXQgY2hyb21pdW0ubGF1bmNoKHtoZWFkbGVzczp0cnVlLGV4ZWN1dGFibGVQYXRoOnByb2Nlc3MuZW52LlBXX0NIUk9NSVVNX1BBVEggfHwgdW5kZWZpbmVkfSkKICB0cnkgewogICAgY29uc3QgcmVwb3J0ID0ge21vZGU6J1N5bnRoZXRpYywgb2ZmbGluZSwgdHdvIHBhZ2VzIGluIG9uZSBoZWFkbGVzcyBDaHJvbWl1bSBjb250ZXh0IHBlciB0cmlhbCcsCiAgICAgIGNocm9taXVtOmJyb3dzZXIudmVyc2lvbigpLHBsYXl3cmlnaHQ6cmVxdWlyZSgncGxheXdyaWdodC9wYWNrYWdlLmpzb24nKS52ZXJzaW9uLG5vZGU6cHJvY2Vzcy52ZXJzaW9uLHRyaWFsczpbXX0KICAgIGZvciAoY29uc3QgaSBvZiBbMCwxXSkgZm9yIChjb25zdCBqIG9mIFswLDFdKSByZXBvcnQudHJpYWxzLnB1c2goYXdhaXQgdHJpYWwoYnJvd3NlcixpLGosZmFsc2UpKQogICAgcmVwb3J0LnRyaWFscy5wdXNoKGF3YWl0IHRyaWFsKGJyb3dzZXIsMCwxLHRydWUpKQogICAgY29uc29sZS5sb2coSlNPTi5zdHJpbmdpZnkocmVwb3J0LG51bGwsMikpCiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGJyb3dzZXIuY2xvc2UoKQogIH0KfQptYWluKCkuY2F0Y2goZXJyb3I9Pntjb25zb2xlLmVycm9yKGVycm9yKTtwcm9jZXNzLmV4aXRDb2RlPTF9KQo=">control program</a> sends known positions to two pages in the same offline, headless Chromium context. It uses Playwright’s <a href="https://playwright.dev/docs/api/class-mouse">page mouse</a> and <a href="https://playwright.dev/docs/api/class-keyboard">keyboard</a>. Each local page captures a pointer and records buttons, movement, Shift and release.</p>
+<p>The test covers both press orders crossed with both release orders. It pauses A and B at different times. Both paths include a deliberate sharp turn. The survivor continues for four moves after the first release. A separate typing phase checks four fields and the Tab keys.</p>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Expected</th>
+<th>Observed here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Four normal orders</td>
+<td>24 moves on the first page to release, 28 on the other, per run</td>
+<td>All 208 positions arrived in order. Four independent releases succeeded. All 16 fields matched.</td>
+</tr>
+<tr>
+<td>One deliberate error trial</td>
+<td>Swap one coordinate on each path. Preserve counts and releases.</td>
+<td>Both deviations detected. Both releases remained correct.</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is a <strong>synthetic control</strong>. We supplied the targets and trajectories ourselves. The program never uses a Mac cursor, an actual Skydive session or a visible window. It tests page delivery with known intent. It cannot locate the fault in the live stack. We did not run a controlled head-to-head comparison against ordinary, pointer-driven Chrome.</p>
+<h4 id="reproduction">Reproduction</h4>
+<p>The <a download="control.json" href="data:application/json;base64,ewogICJtb2RlIjogIlN5bnRoZXRpYywgb2ZmbGluZSwgdHdvIHBhZ2VzIGluIG9uZSBoZWFkbGVzcyBDaHJvbWl1bSBjb250ZXh0IHBlciB0cmlhbCIsCiAgImNocm9taXVtIjogIjE0NS4wLjc2MzIuNiIsCiAgInBsYXl3cmlnaHQiOiAiMS42Mi4xIiwKICAibm9kZSI6ICJ2MjIuMjMuMSIsCiAgInRyaWFscyI6IFsKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkEiLAogICAgICAiZmlyc3RVcCI6ICJBIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI4LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkEiLAogICAgICAiZmlyc3RVcCI6ICJCIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjgsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI0LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkIiLAogICAgICAiZmlyc3RVcCI6ICJBIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI4LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkIiLAogICAgICAiZmlyc3RVcCI6ICJCIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjgsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI0LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJpbnRlbnRpb25hbCBlcnJvciIsCiAgICAgICJmaXJzdERvd24iOiAiQSIsCiAgICAgICJmaXJzdFVwIjogIkIiLAogICAgICAicGFnZXMiOiBbCiAgICAgICAgewogICAgICAgICAgInBhZ2UiOiAiQSIsCiAgICAgICAgICAibW92ZXMiOiAyOCwKICAgICAgICAgICJ3cm9uZyI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkIiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAxCiAgICAgICAgfQogICAgICBdLAogICAgICAiaW5kZXBlbmRlbnRSZWxlYXNlIjogdHJ1ZSwKICAgICAgIm1hdGNoZWRGaWVsZHMiOiA0CiAgICB9CiAgXQp9Cg==">recorded result</a> used Node 22.23.1, Playwright 1.62.1 and a locally available Chromium headless shell 145.0.7632.6. Newer Playwright installations can use a different Chromium revision. Record the actual versions. The test needs no login or Accessibility access.</p>
+<ol type="1">
+<li>Put <code>control.cjs</code> in an empty test directory.</li>
+<li>Install <a href="https://playwright.dev/docs/browsers">Playwright and Chromium</a> there if needed. These setup steps download software.</li>
+<li>Run the control in that directory.</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">--no-save</span> <span class="at">--ignore-scripts</span> playwright</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> playwright install chromium</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> control.cjs</span></code></pre></div>
+<p>To reuse an existing, trusted Chromium executable, set <code>PW_CHROMIUM_PATH</code> to its path before the last command. The test prints JSON. It exits with an error if an unexpected point, loss of capture, wrong release or typing mismatch occurs.</p>
+<h4 id="what-the-public-extract-contains">What the public extract contains</h4>
+<p>The live records come from the local practice-form logs, instrument summaries and six stroke counters. The export retains relative edit times, counts, assignments by number and target letters. The Shift rows contain the observed key edges. The drag data has summaries only. It contains no live trajectories. The control program generates its paths algebraically.</p>
+<p>The <a download="verify.py" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJDaGVjayB0aGlzIHB1YmxpYyBleHRyYWN0LiBObyBhcHBsaWNhdGlvbnMsIGFjY291bnRzLCBvciBuZXR3b3JrIHJlcXVpcmVkLiIiIgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKZnJvbSBpdGVydG9vbHMgaW1wb3J0IHByb2R1Y3QKCmRhdGEgPSBqc29uLmxvYWRzKChQYXRoKF9fZmlsZV9fKS5wYXJlbnQgLyAiZGF0YS9vYnNlcnZhdGlvbnMuanNvbiIpLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKSkKCmRlZiBjaGVjayhvaywgbWVzc2FnZSk6CiAgICBpZiBub3Qgb2s6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihtZXNzYWdlKQoKZGVmIG92ZXJsYXAoYSxiKToKICAgIHJldHVybiBtYXgoMCwgbWluKGFbMV0sIGJbMV0pIC0gbWF4KGFbMF0sIGJbMF0pKQoKcHJpbnQoIkZvcm1zIC8gY29tcGxldGVkIHJ1bnMgb25seSIpCm1hdGNoZWQgPSB0b3RhbCA9IHJlZGlyZWN0cyA9IDAKZm9yIHJ1biBpbiBkYXRhWyJmb3JtcyJdWyJydW5zIl06CiAgICBsYW5lcyA9IHJ1blsicGFnZXMiXQogICAgY2hlY2sobGVuKGxhbmVzKSA9PSAyIGFuZCB7d1sic2lkZSJdIGZvciB3IGluIGxhbmVzfSA9PSB7IkEiLCJCIn0sICJFeHBlY3RlZCBBIGFuZCBCIikKICAgIGNoZWNrKHt3WyJwcm9maWxlIl0gZm9yIHcgaW4gbGFuZXN9ID09IHsxLDJ9LCAiVHdvIHNlcGFyYXRlIHByb2ZpbGVzIHJlcXVpcmVkIikKICAgIGNoZWNrKHJ1blsid2luZG93R2FpbnMiXSA9PSAwLCAiVW5leHBlY3RlZCBuYXRpdmUgd2luZG93IGZvY3VzIGdhaW4iKQogICAgc3BhbnMgPSBbXQogICAgZm9yIHcgaW4gbGFuZXM6CiAgICAgICAgdGltZXMgPSB3WyJlZGl0TXMiXQogICAgICAgIGNoZWNrKHRpbWVzIGFuZCB0aW1lcyA9PSBzb3J0ZWQodGltZXMpLCAiUGFnZSBlZGl0cyBvdXQgb2Ygb3JkZXIiKQogICAgICAgIGNoZWNrKHdbImFjdGlvbnMiXSA9PSBsZW4odGltZXMpICsgd1sidGFicyJdIGFuZCB3WyJ0YWJzIl0gPT0gMSwgIkVkaXQgb3IgVGFiIGNvdW50IikKICAgICAgICBjaGVjayh3WyJtYXRjaGVzIl0gPT0gMiBhbmQgbm90IHdbImVycm9ycyJdLCAiRm9ybSBtaXNtYXRjaCBvciBpbnB1dCBmYWlsdXJlIikKICAgICAgICBleHBlY3RlZCA9IDAgaWYgcnVuWyJyZWNlaXZlciJdID09IHdbInNpZGUiXSBlbHNlIHdbImFjdGlvbnMiXQogICAgICAgIGNoZWNrKGV4cGVjdGVkID09IHdbInJlZGlyZWN0ZWQiXSwgIlVuZXhwZWN0ZWQgcm91dGluZyIpCiAgICAgICAgc3BhbnMuYXBwZW5kKCh0aW1lc1swXSwgdGltZXNbLTFdKSkKICAgICAgICBtYXRjaGVkICs9IHdbIm1hdGNoZXMiXQogICAgICAgIHRvdGFsICs9IHdbImFjdGlvbnMiXQogICAgICAgIHJlZGlyZWN0cyArPSBleHBlY3RlZAogICAgc3BhbiA9IG92ZXJsYXAoKnNwYW5zKQogICAgY2hlY2soc3BhbiA9PSBydW5bIm92ZXJsYXBNcyJdLCAiRGlmZmVyZW50IGVkaXRpbmcgaW50ZXJ2YWxzIikKICAgIHByaW50KGYiICB7cnVuWydmb2N1cyddfToge3NwYW4vMTAwMDouM2Z9IHMgaW5jbHVkaW5nIHBhdXNlcywge3N1bSh3WydhY3Rpb25zJ10gZm9yIHcgaW4gbGFuZXMpfSBhY3Rpb25zIikKY2hlY2soW21hdGNoZWQsdG90YWwscmVkaXJlY3RzXSA9PSBbMTIsMTA4LDU1XSwgIlR5cGluZyB0b3RhbHMgY2hhbmdlZCIpCnByaW50KGYiICB7bWF0Y2hlZH0vMTIgZmllbGRzIG1hdGNoZWQsIHtyZWRpcmVjdHN9IG9mIHt0b3RhbH0gYWN0aW9ucyByZWRpcmVjdGVkIikKCnByaW50KCJWxIBZVSAvIFNoaWZ0IikKa2V5cyA9IGRhdGFbInNoaWZ0Il1bImtleXMiXQpjaGVjayhsZW4oa2V5cyk9PTggYW5kIGFsbChrWyJyZWNlaXZlciJdID09ICJCIiBhbmQga1sicmVsZWFzZWQiXSBmb3IgayBpbiBrZXlzKSwgIlNoaWZ0IHN0YXRlIikKcGFpcnMgPSBbXQpmb3IgYSxiIGluIHByb2R1Y3QoKltbeCBmb3IgeCBpbiBrZXlzIGlmIHhbInNpZGUiXT09c2lkZV0gZm9yIHNpZGUgaW4gIkFCIl0pOgogICAgc2hhcmVkID0gb3ZlcmxhcCgoYVsiZG93bk1zIl0sYVsidXBNcyJdKSwgKGJbImRvd25NcyJdLGJbInVwTXMiXSkpCiAgICBpZiBzaGFyZWQ6CiAgICAgICAgZmlyc3QgPSBtaW4oW2EsYl0sa2V5PWxhbWJkYSBrOmtbInVwTXMiXSlbInNpZGUiXQogICAgICAgIHBhaXJzLmFwcGVuZChbc2hhcmVkLGZpcnN0LGFicyhhWyJ1cE1zIl0tYlsidXBNcyJdKV0pCiAgICAgICAgcHJpbnQoZiIgIHtzaGFyZWQvMTAwMDouM2Z9IHMgdG9nZXRoZXIsIHtmaXJzdH0gcmVsZWFzZWQgZmlyc3QiKQpjaGVjayhwYWlycyA9PSBbWzQwMzMsIkIiLDEyNV0sWzExNzgsIkEiLDM2N11dLCAiU2hpZnQgb3ZlcmxhcCBjaGFuZ2VkIikKY2hlY2soYWxsKGFicyhrWyJ1cE1zIl0ta1siZG93bk1zIl0ta1siZHVyYXRpb25NcyJdKTw9MSBmb3IgayBpbiBrZXlzKSwgIlNoaWZ0IGNsb2NrIGRlbHRhIikKY2hlY2soW2tbInBlYWsiXSBmb3IgayBpbiBrZXlzWzoyXV0gPT0gWzEwMCwxMDBdLCAiRmlyc3QgcGVhayB2YWx1ZXMgY2hhbmdlZCIpCmNoZWNrKGFsbChuPT0wIGZvciBuIGluIGRhdGFbInNoaWZ0Il1bIm92ZXJsYXBXaW5kb3dHYWlucyJdKSwgIldpbmRvdyBnYWluZWQgZm9jdXMgZHVyaW5nIFNoaWZ0IG92ZXJsYXAiKQoKcHJpbnQoIkRyYWcgLyB3aG9sZS1zdHJva2UgY291bnRlcnMiKQpyb3dzID0gZGF0YVsiZHJhZyJdWyJzdHJva2VzIl0KY2hlY2sobGVuKHJvd3MpPT02IGFuZCBsZW4oe3JbInN0cm9rZSJdIGZvciByIGluIHJvd3N9KT09NiwgIkV4cGVjdGVkIHNpeCBzdHJva2VzIikKcGFpcmVkID0gc2V0KCkKYm90aCA9IDAKZm9yIGEsYiBpbiBwcm9kdWN0KCpbW3ggZm9yIHggaW4gcm93cyBpZiB4WyJzdHJva2UiXVswXT09c10gZm9yIHMgaW4gIkFCIl0pOgogICAgc2hhcmVkID0gb3ZlcmxhcCgoYVsic3RhcnRNcyJdLGFbImVuZE1zIl0pLCAoYlsic3RhcnRNcyJdLGJbImVuZE1zIl0pKQogICAgaWYgbm90IHNoYXJlZDoKICAgICAgICBjb250aW51ZQogICAgYm90aCArPSBzaGFyZWQKICAgIHBhaXJlZC51cGRhdGUoKGFbInN0cm9rZSJdLGJbInN0cm9rZSJdKSkKICAgIG91dHNpZGUgPSBhWyJvdXRzaWRlIl0gKyBiWyJvdXRzaWRlIl0KICAgIG4gPSBhWyJ0YWdnZWQiXSArIGJbInRhZ2dlZCJdCiAgICBzZWVuID0gYVsic2VlbiJdICsgYlsic2VlbiJdCiAgICBvZmYgPSBhWyJvZmZHdWlkZSJdICsgYlsib2ZmR3VpZGUiXQogICAgcHJpbnQoZiIgIHthWydzdHJva2UnXX0gKyB7Ylsnc3Ryb2tlJ119OiB7c2hhcmVkLzEwMDA6LjNmfSBzIGhlbGQgdG9nZXRoZXIsIHtvdXRzaWRlfS97bn0gb3V0c2lkZSwge3NlZW4tb2ZmfS97c2Vlbn0gZGVsaXZlcmVkIG1vdmVzIG9uIGd1aWRlIikKICAgIGNoZWNrKG5vdCBhbnkobWF4KGFbInN0YXJ0TXMiXSxiWyJzdGFydE1zIl0pIDw9IHQgPD0gbWluKGFbImVuZE1zIl0sYlsiZW5kTXMiXSkKICAgICAgICAgICAgICAgICAgZm9yIHQgaW4gZGF0YVsiZHJhZyJdWyJ3aW5kb3dHYWluTXMiXSksICJXaW5kb3cgZ2FpbmVkIGZvY3VzIGR1cmluZyBkcmFnIG92ZXJsYXAiKQpkZWYgc3VtcyhzdWJzZXQpOgogICAgcmV0dXJuIFtzdW0ocltrZXldIGZvciByIGluIHN1YnNldCkgZm9yIGtleSBpbiBbIm91dHNpZGUiLCJ0YWdnZWQiLCJzZW50Iiwic2VlbiIsIm9mZkd1aWRlIl1dCmpvaW50ID0gc3VtcyhbciBmb3IgciBpbiByb3dzIGlmIHJbInN0cm9rZSJdIGluIHBhaXJlZF0pCnNvbG8gPSBzdW1zKFtyIGZvciByIGluIHJvd3MgaWYgclsic3Ryb2tlIl0gbm90IGluIHBhaXJlZF0pCmNoZWNrKGpvaW50ID09IFsyNTUsNTMxLDQyLDQyLDFdIGFuZCBzb2xvID09IFswLDIxLDE2LDE2LDBdLCAiRHJhZyB0b3RhbHMgY2hhbmdlZCIpCmNoZWNrKGJvdGggPT0gMTEwMDUsICJIb2xkIGR1cmF0aW9uIGNoYW5nZWQiKQpjaGVjayhhbGwoclsic2VudCJdID09IHJbInNlZW4iXSBhbmQgclsiZXh0cmEiXSA9PSAwIGZvciByIGluIHJvd3MpLCAiVW5tYXRjaGVkIG1vdmVtZW50IikKcHJpbnQoZiIgIFBhaXJlZCB7am9pbnRbMF19L3tqb2ludFsxXX0gb3V0c2lkZSAoezEwMCpqb2ludFswXS9qb2ludFsxXTouMWZ9JSksIHNvbG8ge3NvbG9bMF19L3tzb2xvWzFdfSIpCnByaW50KCJFeHRyYWN0IGlzIGNvbnNpc3RlbnQuIFRoZSB0d28gbGl2ZSBhdHRlbXB0cyBmYWlsZWQgY29udGludW91cyBjdXJzb3IgaXNvbGF0aW9uLiIpCnByaW50KCJUaGlzIHJlY29tcHV0ZXMgdGhlIHB1Ymxpc2hlZCBtZWFzdXJlcy4gSXQgZG9lcyBub3QgcmVwZWF0IHRoZSBsaXZlIGV4cGVyaW1lbnQuIikKCmNvbnRyb2wgPSBqc29uLmxvYWRzKChQYXRoKF9fZmlsZV9fKS5wYXJlbnQgLyAiZGF0YS9jb250cm9sLmpzb24iKS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikpCnRyaWFscyA9IGNvbnRyb2xbInRyaWFscyJdCmRpcmVjdCA9IFt0IGZvciB0IGluIHRyaWFscyBpZiB0WyJjb25kaXRpb24iXT09ImRpcmVjdCJdCm5lZ2F0aXZlID0gW3QgZm9yIHQgaW4gdHJpYWxzIGlmIHRbImNvbmRpdGlvbiJdPT0iaW50ZW50aW9uYWwgZXJyb3IiXQpjaGVjayhsZW4oZGlyZWN0KT09NCBhbmQgbGVuKG5lZ2F0aXZlKT09MSwgIlVuZXhwZWN0ZWQgY29udHJvbCBjb3VudCIpCmNoZWNrKHsodFsiZmlyc3REb3duIl0sdFsiZmlyc3RVcCJdKSBmb3IgdCBpbiBkaXJlY3R9ID09IHNldChwcm9kdWN0KCJBQiIsIHJlcGVhdD0yKSksICJJbmNvbXBsZXRlIG9yZGVyIG1hdHJpeCIpCmZvciB0IGluIHRyaWFsczoKICAgIGNoZWNrKHRbImluZGVwZW5kZW50UmVsZWFzZSJdIGFuZCB0WyJtYXRjaGVkRmllbGRzIl09PTQsICJSZWxlYXNlIG9yIHR5cGluZyBjaGVjayBmYWlsZWQiKQogICAgY2hlY2soW3BbInBhZ2UiXSBmb3IgcCBpbiB0WyJwYWdlcyJdXT09WyJBIiwiQiJdLCAiVW5leHBlY3RlZCB0YXJnZXRzIikKICAgIGZvciBwIGluIHRbInBhZ2VzIl06CiAgICAgICAgY2hlY2socFsibW92ZXMiXT09KDI0IGlmIHBbInBhZ2UiXT09dFsiZmlyc3RVcCJdIGVsc2UgMjgpLCAiSW5jb3JyZWN0IGNvbnRyb2wgbGVuZ3RoIikKICAgICAgICBjaGVjayhwWyJ3cm9uZyJdPT1pbnQodFsiY29uZGl0aW9uIl09PSJpbnRlbnRpb25hbCBlcnJvciIpLCAiS25vd24gZXJyb3IgY291bnQgZGlmZmVycyIpCnByaW50KCJTZXBhcmF0ZSBoZWFkbGVzcyBjb250cm9sOiAyMDgvMjA4IHJlZ3VsYXIgcG9pbnRzIG1hdGNoZWQuIERldGVjdGVkIGJvdGggaW5qZWN0ZWQgZXJyb3JzLiIpCg==">checker</a> recalculates overlapping intervals, action totals, redirects and outside counts. It verifies the control summary separately. Each overlap is the lesser end time minus the greater start time, floored at zero. Calculations use whole milliseconds before display rounding. The checker cannot reconstruct missing attempts or validate the original physical screen.</p>
+<h3 id="the-next-experiment">The next experiment</h3>
+<p><strong>Primary end point.</strong> Can each target keep a faithful continuous path while the other participant moves, pauses and releases? Report each system separately.</p>
+<div class="tablewrap" role="region" aria-label="Study table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One controller, one target, then swap sides</td>
+<td>Establish each source’s baseline.</td>
+</tr>
+<tr>
+<td>Two ordinary Chrome windows on the shared Mac</td>
+<td>Establish a matched desktop baseline with the same tasks.</td>
+</tr>
+<tr>
+<td>Two controllers through Direct Browser</td>
+<td>Separate recent browser changes from the original recordings.</td>
+</tr>
+<tr>
+<td>Two explicit browser targets</td>
+<td>Establish the result when the system knows each path before dispatch.</td>
+</tr>
+<tr>
+<td>A person plus one agent</td>
+<td>Test interruptions, human typing and the ability to take over.</td>
+</tr>
+<tr>
+<td>Two independent desktops, if available</td>
+<td>Change the scope of the input system. Report account and application differences.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Procedure for a new build</strong></p>
+<ol type="1">
+<li>Use disposable local pages. Record versions, display scale, window bounds and active page targets. Keep the pages visible.</li>
+<li>Alternate the starting side and the first release. Repeat each order. Publish the number of trials, retries and failures.</li>
+<li>Assign different curves, a deliberate sharp turn and a pause to each side. Include crossed paths on a shared canvas as a harder condition.</li>
+<li>If available, record planned positions at the source. Record arrival before correction, browser dispatch and page observations using a common clock.</li>
+<li>Measure motion only within the joint hold and again across whole strokes. Publish both. Do not infer one from the other.</li>
+<li>Compare the paths after mapping each viewport to the same coordinate system. Publish missing, extra and reordered moves, maximum gap and error by source.</li>
+<li>Require zero wrong-target edits, unrequested releases and stuck buttons. Check that the survivor keeps moving after each release.</li>
+<li>Set acceptable timing and spatial errors before testing. Base them on the solo baseline and target size. Report coalescing and corrections explicitly.</li>
+<li>Test a foreground human editing a disposable field while the agent edits another. Record pauses and focus changes. Then deliberately stop the agent.</li>
+<li>Stop on any unintended action. Preserve human override. Never suppress a takeover signal to improve a score.</li>
+</ol>
+<p><strong>Report separate results</strong> for session availability, keyboard routing, gesture state, motion fidelity, human interruption and shared-document conflicts. Mark missing source trajectories as unknown. Publish aggregate counters and generated test paths only. Exclude account data, typed text, browser profiles and raw desktop recordings.</p>
+</div></details>
+</section>
+<section id="files" class="chapter">
+<div class="number">06 &nbsp; / &nbsp; Open challenge</div>
+<div class="two"><h2>Can both paths stay true while I keep working?</h2><div class="copy"><p>Start two different paths. Pause one while the other turns. Release one and let the other continue. Reverse the roles. Give a person a way to stop each action.</p>
+<p>Show what the controller requested, what the browser received and what the page did. Mark the parts you cannot see.</p><p><a href="https://github.com/tanish2k/many-skydives">Build the Mac prototype on GitHub ↗</a></p></div></div>
+<div class="download">
+<div><a download="observations.json" href="data:application/json;base64,ewogICJzdHVkeSI6ICJXaG8gZ2V0cyB0aGUgcG9pbnRlcj8iLAogICJzYW1wbGUiOiAiT25lIE1hYyBtaW5pIE00LCBtYWNPUyAyNi4xLCBEZWNlbWJlciAyMDI2LiBFYWNoIHZlcnNpb24gaXMgYSBkaXN0aW5jdCB0ZXN0LiBUaW1lcyBpbiBtaWxsaXNlY29uZHMgYXJlIHJlbGF0aXZlIHdpdGhpbiB0aGUgdGVzdC4iLAogICJmb3JtcyI6IHsKICAgICJ2ZXJzaW9uIjogIjEuNy4wIiwKICAgICJydW5zIjogWwogICAgICB7CiAgICAgICAgImZvY3VzIjogIkJvdGggYmFja2dyb3VuZCIsCiAgICAgICAgInJlY2VpdmVyIjogIkEiLAogICAgICAgICJwYWdlcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNpZGUiOiAiQSIsCiAgICAgICAgICAgICJhY3Rpb25zIjogMTcsCiAgICAgICAgICAgICJ0YWJzIjogMSwKICAgICAgICAgICAgInByb2ZpbGUiOiAxLAogICAgICAgICAgICAicmVkaXJlY3RlZCI6IDAsCiAgICAgICAgICAgICJtYXRjaGVzIjogMiwKICAgICAgICAgICAgImVycm9ycyI6IDAsCiAgICAgICAgICAgICJlZGl0TXMiOiBbCiAgICAgICAgICAgICAgMCwKICAgICAgICAgICAgICAxNywKICAgICAgICAgICAgICAyNiwKICAgICAgICAgICAgICA2MywKICAgICAgICAgICAgICAzNjQ0LAogICAgICAgICAgICAgIDM2ODAsCiAgICAgICAgICAgICAgMzczNCwKICAgICAgICAgICAgICA0OTQ2LAogICAgICAgICAgICAgIDQ5ODEsCiAgICAgICAgICAgICAgNTAxOCwKICAgICAgICAgICAgICA1MDQ1LAogICAgICAgICAgICAgIDg2NjksCiAgICAgICAgICAgICAgODcxNCwKICAgICAgICAgICAgICA4NzUxLAogICAgICAgICAgICAgIDg3NjgsCiAgICAgICAgICAgICAgODgxOQogICAgICAgICAgICBdCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAic2lkZSI6ICJCIiwKICAgICAgICAgICAgImFjdGlvbnMiOiAxOSwKICAgICAgICAgICAgInRhYnMiOiAxLAogICAgICAgICAgICAicHJvZmlsZSI6IDIsCiAgICAgICAgICAgICJyZWRpcmVjdGVkIjogMTksCiAgICAgICAgICAgICJtYXRjaGVzIjogMiwKICAgICAgICAgICAgImVycm9ycyI6IDAsCiAgICAgICAgICAgICJlZGl0TXMiOiBbCiAgICAgICAgICAgICAgMTIxMiwKICAgICAgICAgICAgICAxMjY3LAogICAgICAgICAgICAgIDEyOTQsCiAgICAgICAgICAgICAgMTMzMCwKICAgICAgICAgICAgICAxMzY3LAogICAgICAgICAgICAgIDQ3MjgsCiAgICAgICAgICAgICAgNDc4NCwKICAgICAgICAgICAgICA0ODQ3LAogICAgICAgICAgICAgIDU5MjksCiAgICAgICAgICAgICAgNTk2NSwKICAgICAgICAgICAgICA2MDAyLAogICAgICAgICAgICAgIDYwMjksCiAgICAgICAgICAgICAgOTY2MSwKICAgICAgICAgICAgICA5Njk3LAogICAgICAgICAgICAgIDk3MzUsCiAgICAgICAgICAgICAgOTc2MSwKICAgICAgICAgICAgICA5Nzk3LAogICAgICAgICAgICAgIDk4MzUKICAgICAgICAgICAgXQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgIm92ZXJsYXBNcyI6IDc2MDcsCiAgICAgICAgIndpbmRvd0dhaW5zIjogMAogICAgICB9LAogICAgICB7CiAgICAgICAgImZvY3VzIjogIkEgdG9vbGJhciIsCiAgICAgICAgInJlY2VpdmVyIjogIkEiLAogICAgICAgICJwYWdlcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNpZGUiOiAiQSIsCiAgICAgICAgICAgICJhY3Rpb25zIjogMTcsCiAgICAgICAgICAgICJ0YWJzIjogMSwKICAgICAgICAgICAgInByb2ZpbGUiOiAyLAogICAgICAgICAgICAicmVkaXJlY3RlZCI6IDAsCiAgICAgICAgICAgICJtYXRjaGVzIjogMiwKICAgICAgICAgICAgImVycm9ycyI6IDAsCiAgICAgICAgICAgICJlZGl0TXMiOiBbCiAgICAgICAgICAgICAgMCwKICAgICAgICAgICAgICAzNywKICAgICAgICAgICAgICA2NCwKICAgICAgICAgICAgICA5OSwKICAgICAgICAgICAgICAzMTMyLAogICAgICAgICAgICAgIDMxODgsCiAgICAgICAgICAgICAgMzIxNiwKICAgICAgICAgICAgICA0MzIyLAogICAgICAgICAgICAgIDQzNjgsCiAgICAgICAgICAgICAgNDQwNSwKICAgICAgICAgICAgICA0NDMwLAogICAgICAgICAgICAgIDc0ODEsCiAgICAgICAgICAgICAgNzUzNywKICAgICAgICAgICAgICA3NTY0LAogICAgICAgICAgICAgIDc1ODIsCiAgICAgICAgICAgICAgNzYzNgogICAgICAgICAgICBdCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAic2lkZSI6ICJCIiwKICAgICAgICAgICAgImFjdGlvbnMiOiAxOSwKICAgICAgICAgICAgInRhYnMiOiAxLAogICAgICAgICAgICAicHJvZmlsZSI6IDEsCiAgICAgICAgICAgICJyZWRpcmVjdGVkIjogMTksCiAgICAgICAgICAgICJtYXRjaGVzIjogMiwKICAgICAgICAgICAgImVycm9ycyI6IDAsCiAgICAgICAgICAgICJlZGl0TXMiOiBbCiAgICAgICAgICAgICAgMjgwMywKICAgICAgICAgICAgICAyODU2LAogICAgICAgICAgICAgIDI4ODMsCiAgICAgICAgICAgICAgMjkyMCwKICAgICAgICAgICAgICAyOTQ3LAogICAgICAgICAgICAgIDU5NzgsCiAgICAgICAgICAgICAgNjAyMiwKICAgICAgICAgICAgICA2MDQ5LAogICAgICAgICAgICAgIDc0MTcsCiAgICAgICAgICAgICAgNzQ3MiwKICAgICAgICAgICAgICA3NDk5LAogICAgICAgICAgICAgIDc1MzcsCiAgICAgICAgICAgICAgMTA1NjUsCiAgICAgICAgICAgICAgMTA2MDIsCiAgICAgICAgICAgICAgMTA2MzksCiAgICAgICAgICAgICAgMTA2NjYsCiAgICAgICAgICAgICAgMTA3MDMsCiAgICAgICAgICAgICAgMTA3NTcKICAgICAgICAgICAgXQogICAgICAgICAgfQogICAgICAgIF0sCiAgICAgICAgIm92ZXJsYXBNcyI6IDQ4MzMsCiAgICAgICAgIndpbmRvd0dhaW5zIjogMAogICAgICB9LAogICAgICB7CiAgICAgICAgImZvY3VzIjogIkIgdG9vbGJhciIsCiAgICAgICAgInJlY2VpdmVyIjogIkIiLAogICAgICAgICJwYWdlcyI6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgInNpZGUiOiAiQSIsCiAgICAgICAgICAgICJhY3Rpb25zIjogMTcsCiAgICAgICAgICAgICJ0YWJzIjogMSwKICAgICAgICAgICAgInByb2ZpbGUiOiAxLAogICAgICAgICAgICAicmVkaXJlY3RlZCI6IDE3LAogICAgICAgICAgICAibWF0Y2hlcyI6IDIsCiAgICAgICAgICAgICJlcnJvcnMiOiAwLAogICAgICAgICAgICAiZWRpdE1zIjogWwogICAgICAgICAgICAgIDc3MSwKICAgICAgICAgICAgICA4MTcsCiAgICAgICAgICAgICAgODU1LAogICAgICAgICAgICAgIDkwMSwKICAgICAgICAgICAgICA0NDg3LAogICAgICAgICAgICAgIDQ1NDEsCiAgICAgICAgICAgICAgNDU3MiwKICAgICAgICAgICAgICA1NjY2LAogICAgICAgICAgICAgIDU3MjQsCiAgICAgICAgICAgICAgNTc1MSwKICAgICAgICAgICAgICA1NzY5LAogICAgICAgICAgICAgIDk0MjUsCiAgICAgICAgICAgICAgOTQ3MCwKICAgICAgICAgICAgICA5NDg4LAogICAgICAgICAgICAgIDk1MjQsCiAgICAgICAgICAgICAgOTU1MgogICAgICAgICAgICBdCiAgICAgICAgICB9LAogICAgICAgICAgewogICAgICAgICAgICAic2lkZSI6ICJCIiwKICAgICAgICAgICAgImFjdGlvbnMiOiAxOSwKICAgICAgICAgICAgInRhYnMiOiAxLAogICAgICAgICAgICAicHJvZmlsZSI6IDIsCiAgICAgICAgICAgICJyZWRpcmVjdGVkIjogMCwKICAgICAgICAgICAgIm1hdGNoZXMiOiAyLAogICAgICAgICAgICAiZXJyb3JzIjogMCwKICAgICAgICAgICAgImVkaXRNcyI6IFsKICAgICAgICAgICAgICAwLAogICAgICAgICAgICAgIDM2LAogICAgICAgICAgICAgIDczLAogICAgICAgICAgICAgIDExOCwKICAgICAgICAgICAgICAxNTMsCiAgICAgICAgICAgICAgMzgxMywKICAgICAgICAgICAgICAzODU3LAogICAgICAgICAgICAgIDM4ODQsCiAgICAgICAgICAgICAgNTAzNCwKICAgICAgICAgICAgICA1MDcwLAogICAgICAgICAgICAgIDUxMjUsCiAgICAgICAgICAgICAgNTE1MSwKICAgICAgICAgICAgICA4NTM3LAogICAgICAgICAgICAgIDg1NzQsCiAgICAgICAgICAgICAgODYyMCwKICAgICAgICAgICAgICA4NjM2LAogICAgICAgICAgICAgIDg2NzIsCiAgICAgICAgICAgICAgODcwOQogICAgICAgICAgICBdCiAgICAgICAgICB9CiAgICAgICAgXSwKICAgICAgICAib3ZlcmxhcE1zIjogNzkzOCwKICAgICAgICAid2luZG93R2FpbnMiOiAwCiAgICAgIH0KICAgIF0sCiAgICAib3RoZXJBdHRlbXB0c1dpdGhvdXRJbnB1dCI6IDEKICB9LAogICJzaGlmdCI6IHsKICAgICJ2ZXJzaW9uIjogIjEuNi4wIiwKICAgICJrZXlzIjogWwogICAgICB7CiAgICAgICAgInJlY2VpdmVyIjogIkIiLAogICAgICAgICJkdXJhdGlvbk1zIjogNjAxOCwKICAgICAgICAicGVhayI6IDEwMCwKICAgICAgICAiaW5pdGlhbCI6IDcyLAogICAgICAgICJyZWxlYXNlZCI6IHRydWUsCiAgICAgICAgInNpZGUiOiAiQSIsCiAgICAgICAgImRvd25NcyI6IDAsCiAgICAgICAgInVwTXMiOiA2MDE3CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVjZWl2ZXIiOiAiQiIsCiAgICAgICAgImR1cmF0aW9uTXMiOiA0MDMzLAogICAgICAgICJwZWFrIjogMTAwLAogICAgICAgICJpbml0aWFsIjogNzQsCiAgICAgICAgInJlbGVhc2VkIjogdHJ1ZSwKICAgICAgICAic2lkZSI6ICJCIiwKICAgICAgICAiZG93bk1zIjogMTg1OSwKICAgICAgICAidXBNcyI6IDU4OTIKICAgICAgfSwKICAgICAgewogICAgICAgICJyZWNlaXZlciI6ICJCIiwKICAgICAgICAiZHVyYXRpb25NcyI6IDExODgsCiAgICAgICAgInBlYWsiOiA5NywKICAgICAgICAiaW5pdGlhbCI6IDY1LAogICAgICAgICJyZWxlYXNlZCI6IHRydWUsCiAgICAgICAgInNpZGUiOiAiQSIsCiAgICAgICAgImRvd25NcyI6IDY5MzQ1LAogICAgICAgICJ1cE1zIjogNzA1MzIKICAgICAgfSwKICAgICAgewogICAgICAgICJyZWNlaXZlciI6ICJCIiwKICAgICAgICAiZHVyYXRpb25NcyI6IDMwNTAsCiAgICAgICAgInBlYWsiOiAxMDAsCiAgICAgICAgImluaXRpYWwiOiA2NywKICAgICAgICAicmVsZWFzZWQiOiB0cnVlLAogICAgICAgICJzaWRlIjogIkIiLAogICAgICAgICJkb3duTXMiOiA3MjU5OSwKICAgICAgICAidXBNcyI6IDc1NjQ5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVjZWl2ZXIiOiAiQiIsCiAgICAgICAgImR1cmF0aW9uTXMiOiAxMjQ3LAogICAgICAgICJwZWFrIjogOTgsCiAgICAgICAgImluaXRpYWwiOiA2OSwKICAgICAgICAicmVsZWFzZWQiOiB0cnVlLAogICAgICAgICJzaWRlIjogIkEiLAogICAgICAgICJkb3duTXMiOiA4NjA5OCwKICAgICAgICAidXBNcyI6IDg3MzQ1CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVjZWl2ZXIiOiAiQiIsCiAgICAgICAgImR1cmF0aW9uTXMiOiAxODk0LAogICAgICAgICJwZWFrIjogMTAwLAogICAgICAgICJpbml0aWFsIjogNzMsCiAgICAgICAgInJlbGVhc2VkIjogdHJ1ZSwKICAgICAgICAic2lkZSI6ICJCIiwKICAgICAgICAiZG93bk1zIjogODc3NDAsCiAgICAgICAgInVwTXMiOiA4OTYzNAogICAgICB9LAogICAgICB7CiAgICAgICAgInJlY2VpdmVyIjogIkIiLAogICAgICAgICJkdXJhdGlvbk1zIjogMTg0MCwKICAgICAgICAicGVhayI6IDEwMCwKICAgICAgICAiaW5pdGlhbCI6IDY4LAogICAgICAgICJyZWxlYXNlZCI6IHRydWUsCiAgICAgICAgInNpZGUiOiAiQiIsCiAgICAgICAgImRvd25NcyI6IDEwMjc1OSwKICAgICAgICAidXBNcyI6IDEwNDU5OQogICAgICB9LAogICAgICB7CiAgICAgICAgInJlY2VpdmVyIjogIkIiLAogICAgICAgICJkdXJhdGlvbk1zIjogMTE3NywKICAgICAgICAicGVhayI6IDk4LAogICAgICAgICJpbml0aWFsIjogNzAsCiAgICAgICAgInJlbGVhc2VkIjogdHJ1ZSwKICAgICAgICAic2lkZSI6ICJBIiwKICAgICAgICAiZG93bk1zIjogMTAzMDU0LAogICAgICAgICJ1cE1zIjogMTA0MjMyCiAgICAgIH0KICAgIF0sCiAgICAib3ZlcmxhcFdpbmRvd0dhaW5zIjogWwogICAgICAwLAogICAgICAwCiAgICBdCiAgfSwKICAiZHJhZyI6IHsKICAgICJ2ZXJzaW9uIjogIjEuMTAuMCIsCiAgICAic3Ryb2tlcyI6IFsKICAgICAgewogICAgICAgICJzdHJva2UiOiAiQTEiLAogICAgICAgICJzdGFydE1zIjogMCwKICAgICAgICAiZW5kTXMiOiA1MzgxLAogICAgICAgICJ0YWdnZWQiOiA3LAogICAgICAgICJvdXRzaWRlIjogMCwKICAgICAgICAic2VudCI6IDcsCiAgICAgICAgInNlZW4iOiA3LAogICAgICAgICJleHRyYSI6IDAsCiAgICAgICAgIm9mZkd1aWRlIjogMAogICAgICB9LAogICAgICB7CiAgICAgICAgInN0cm9rZSI6ICJBMiIsCiAgICAgICAgInN0YXJ0TXMiOiA3MzI3LAogICAgICAgICJlbmRNcyI6IDE0MTM0LAogICAgICAgICJ0YWdnZWQiOiAxMDEsCiAgICAgICAgIm91dHNpZGUiOiA0MywKICAgICAgICAic2VudCI6IDExLAogICAgICAgICJzZWVuIjogMTEsCiAgICAgICAgImV4dHJhIjogMCwKICAgICAgICAib2ZmR3VpZGUiOiAwCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAic3Ryb2tlIjogIkEzIiwKICAgICAgICAic3RhcnRNcyI6IDE3ODg1LAogICAgICAgICJlbmRNcyI6IDI1NTg0LAogICAgICAgICJ0YWdnZWQiOiAxNjAsCiAgICAgICAgIm91dHNpZGUiOiA3OSwKICAgICAgICAic2VudCI6IDEwLAogICAgICAgICJzZWVuIjogMTAsCiAgICAgICAgImV4dHJhIjogMCwKICAgICAgICAib2ZmR3VpZGUiOiAwCiAgICAgIH0sCiAgICAgIHsKICAgICAgICAic3Ryb2tlIjogIkIxIiwKICAgICAgICAic3RhcnRNcyI6IDk5MTQsCiAgICAgICAgImVuZE1zIjogMTY3OTgsCiAgICAgICAgInRhZ2dlZCI6IDEwOCwKICAgICAgICAib3V0c2lkZSI6IDUzLAogICAgICAgICJzZW50IjogMTAsCiAgICAgICAgInNlZW4iOiAxMCwKICAgICAgICAiZXh0cmEiOiAwLAogICAgICAgICJvZmZHdWlkZSI6IDEKICAgICAgfSwKICAgICAgewogICAgICAgICJzdHJva2UiOiAiQjIiLAogICAgICAgICJzdGFydE1zIjogMTg3OTksCiAgICAgICAgImVuZE1zIjogMjY0ODcsCiAgICAgICAgInRhZ2dlZCI6IDE2MiwKICAgICAgICAib3V0c2lkZSI6IDgwLAogICAgICAgICJzZW50IjogMTEsCiAgICAgICAgInNlZW4iOiAxMSwKICAgICAgICAiZXh0cmEiOiAwLAogICAgICAgICJvZmZHdWlkZSI6IDAKICAgICAgfSwKICAgICAgewogICAgICAgICJzdHJva2UiOiAiQjMiLAogICAgICAgICJzdGFydE1zIjogMjkzMzYsCiAgICAgICAgImVuZE1zIjogMzMxNDksCiAgICAgICAgInRhZ2dlZCI6IDE0LAogICAgICAgICJvdXRzaWRlIjogMCwKICAgICAgICAic2VudCI6IDksCiAgICAgICAgInNlZW4iOiA5LAogICAgICAgICJleHRyYSI6IDAsCiAgICAgICAgIm9mZkd1aWRlIjogMAogICAgICB9CiAgICBdLAogICAgIndpbmRvd0dhaW5NcyI6IFsKICAgICAgMTk4OQogICAgXQogIH0sCiAgImluc3RydW1lbnQiOiB7CiAgICAidmVyc2lvbiI6ICIxLjQuMCIsCiAgICAic3RhZ2VNcyI6IDE4MzE0LAogICAgImF1ZGlvRmxhZ01zIjogMTQwMTQKICB9Cn0K">Live observations ↓ <small>JSON</small></a><a download="verify.py" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJDaGVjayB0aGlzIHB1YmxpYyBleHRyYWN0LiBObyBhcHBsaWNhdGlvbnMsIGFjY291bnRzLCBvciBuZXR3b3JrIHJlcXVpcmVkLiIiIgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKZnJvbSBpdGVydG9vbHMgaW1wb3J0IHByb2R1Y3QKCmRhdGEgPSBqc29uLmxvYWRzKChQYXRoKF9fZmlsZV9fKS5wYXJlbnQgLyAiZGF0YS9vYnNlcnZhdGlvbnMuanNvbiIpLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKSkKCmRlZiBjaGVjayhvaywgbWVzc2FnZSk6CiAgICBpZiBub3Qgb2s6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihtZXNzYWdlKQoKZGVmIG92ZXJsYXAoYSxiKToKICAgIHJldHVybiBtYXgoMCwgbWluKGFbMV0sIGJbMV0pIC0gbWF4KGFbMF0sIGJbMF0pKQoKcHJpbnQoIkZvcm1zIC8gY29tcGxldGVkIHJ1bnMgb25seSIpCm1hdGNoZWQgPSB0b3RhbCA9IHJlZGlyZWN0cyA9IDAKZm9yIHJ1biBpbiBkYXRhWyJmb3JtcyJdWyJydW5zIl06CiAgICBsYW5lcyA9IHJ1blsicGFnZXMiXQogICAgY2hlY2sobGVuKGxhbmVzKSA9PSAyIGFuZCB7d1sic2lkZSJdIGZvciB3IGluIGxhbmVzfSA9PSB7IkEiLCJCIn0sICJFeHBlY3RlZCBBIGFuZCBCIikKICAgIGNoZWNrKHt3WyJwcm9maWxlIl0gZm9yIHcgaW4gbGFuZXN9ID09IHsxLDJ9LCAiVHdvIHNlcGFyYXRlIHByb2ZpbGVzIHJlcXVpcmVkIikKICAgIGNoZWNrKHJ1blsid2luZG93R2FpbnMiXSA9PSAwLCAiVW5leHBlY3RlZCBuYXRpdmUgd2luZG93IGZvY3VzIGdhaW4iKQogICAgc3BhbnMgPSBbXQogICAgZm9yIHcgaW4gbGFuZXM6CiAgICAgICAgdGltZXMgPSB3WyJlZGl0TXMiXQogICAgICAgIGNoZWNrKHRpbWVzIGFuZCB0aW1lcyA9PSBzb3J0ZWQodGltZXMpLCAiUGFnZSBlZGl0cyBvdXQgb2Ygb3JkZXIiKQogICAgICAgIGNoZWNrKHdbImFjdGlvbnMiXSA9PSBsZW4odGltZXMpICsgd1sidGFicyJdIGFuZCB3WyJ0YWJzIl0gPT0gMSwgIkVkaXQgb3IgVGFiIGNvdW50IikKICAgICAgICBjaGVjayh3WyJtYXRjaGVzIl0gPT0gMiBhbmQgbm90IHdbImVycm9ycyJdLCAiRm9ybSBtaXNtYXRjaCBvciBpbnB1dCBmYWlsdXJlIikKICAgICAgICBleHBlY3RlZCA9IDAgaWYgcnVuWyJyZWNlaXZlciJdID09IHdbInNpZGUiXSBlbHNlIHdbImFjdGlvbnMiXQogICAgICAgIGNoZWNrKGV4cGVjdGVkID09IHdbInJlZGlyZWN0ZWQiXSwgIlVuZXhwZWN0ZWQgcm91dGluZyIpCiAgICAgICAgc3BhbnMuYXBwZW5kKCh0aW1lc1swXSwgdGltZXNbLTFdKSkKICAgICAgICBtYXRjaGVkICs9IHdbIm1hdGNoZXMiXQogICAgICAgIHRvdGFsICs9IHdbImFjdGlvbnMiXQogICAgICAgIHJlZGlyZWN0cyArPSBleHBlY3RlZAogICAgc3BhbiA9IG92ZXJsYXAoKnNwYW5zKQogICAgY2hlY2soc3BhbiA9PSBydW5bIm92ZXJsYXBNcyJdLCAiRGlmZmVyZW50IGVkaXRpbmcgaW50ZXJ2YWxzIikKICAgIHByaW50KGYiICB7cnVuWydmb2N1cyddfToge3NwYW4vMTAwMDouM2Z9IHMgaW5jbHVkaW5nIHBhdXNlcywge3N1bSh3WydhY3Rpb25zJ10gZm9yIHcgaW4gbGFuZXMpfSBhY3Rpb25zIikKY2hlY2soW21hdGNoZWQsdG90YWwscmVkaXJlY3RzXSA9PSBbMTIsMTA4LDU1XSwgIlR5cGluZyB0b3RhbHMgY2hhbmdlZCIpCnByaW50KGYiICB7bWF0Y2hlZH0vMTIgZmllbGRzIG1hdGNoZWQsIHtyZWRpcmVjdHN9IG9mIHt0b3RhbH0gYWN0aW9ucyByZWRpcmVjdGVkIikKCnByaW50KCJWxIBZVSAvIFNoaWZ0IikKa2V5cyA9IGRhdGFbInNoaWZ0Il1bImtleXMiXQpjaGVjayhsZW4oa2V5cyk9PTggYW5kIGFsbChrWyJyZWNlaXZlciJdID09ICJCIiBhbmQga1sicmVsZWFzZWQiXSBmb3IgayBpbiBrZXlzKSwgIlNoaWZ0IHN0YXRlIikKcGFpcnMgPSBbXQpmb3IgYSxiIGluIHByb2R1Y3QoKltbeCBmb3IgeCBpbiBrZXlzIGlmIHhbInNpZGUiXT09c2lkZV0gZm9yIHNpZGUgaW4gIkFCIl0pOgogICAgc2hhcmVkID0gb3ZlcmxhcCgoYVsiZG93bk1zIl0sYVsidXBNcyJdKSwgKGJbImRvd25NcyJdLGJbInVwTXMiXSkpCiAgICBpZiBzaGFyZWQ6CiAgICAgICAgZmlyc3QgPSBtaW4oW2EsYl0sa2V5PWxhbWJkYSBrOmtbInVwTXMiXSlbInNpZGUiXQogICAgICAgIHBhaXJzLmFwcGVuZChbc2hhcmVkLGZpcnN0LGFicyhhWyJ1cE1zIl0tYlsidXBNcyJdKV0pCiAgICAgICAgcHJpbnQoZiIgIHtzaGFyZWQvMTAwMDouM2Z9IHMgdG9nZXRoZXIsIHtmaXJzdH0gcmVsZWFzZWQgZmlyc3QiKQpjaGVjayhwYWlycyA9PSBbWzQwMzMsIkIiLDEyNV0sWzExNzgsIkEiLDM2N11dLCAiU2hpZnQgb3ZlcmxhcCBjaGFuZ2VkIikKY2hlY2soYWxsKGFicyhrWyJ1cE1zIl0ta1siZG93bk1zIl0ta1siZHVyYXRpb25NcyJdKTw9MSBmb3IgayBpbiBrZXlzKSwgIlNoaWZ0IGNsb2NrIGRlbHRhIikKY2hlY2soW2tbInBlYWsiXSBmb3IgayBpbiBrZXlzWzoyXV0gPT0gWzEwMCwxMDBdLCAiRmlyc3QgcGVhayB2YWx1ZXMgY2hhbmdlZCIpCmNoZWNrKGFsbChuPT0wIGZvciBuIGluIGRhdGFbInNoaWZ0Il1bIm92ZXJsYXBXaW5kb3dHYWlucyJdKSwgIldpbmRvdyBnYWluZWQgZm9jdXMgZHVyaW5nIFNoaWZ0IG92ZXJsYXAiKQoKcHJpbnQoIkRyYWcgLyB3aG9sZS1zdHJva2UgY291bnRlcnMiKQpyb3dzID0gZGF0YVsiZHJhZyJdWyJzdHJva2VzIl0KY2hlY2sobGVuKHJvd3MpPT02IGFuZCBsZW4oe3JbInN0cm9rZSJdIGZvciByIGluIHJvd3N9KT09NiwgIkV4cGVjdGVkIHNpeCBzdHJva2VzIikKcGFpcmVkID0gc2V0KCkKYm90aCA9IDAKZm9yIGEsYiBpbiBwcm9kdWN0KCpbW3ggZm9yIHggaW4gcm93cyBpZiB4WyJzdHJva2UiXVswXT09c10gZm9yIHMgaW4gIkFCIl0pOgogICAgc2hhcmVkID0gb3ZlcmxhcCgoYVsic3RhcnRNcyJdLGFbImVuZE1zIl0pLCAoYlsic3RhcnRNcyJdLGJbImVuZE1zIl0pKQogICAgaWYgbm90IHNoYXJlZDoKICAgICAgICBjb250aW51ZQogICAgYm90aCArPSBzaGFyZWQKICAgIHBhaXJlZC51cGRhdGUoKGFbInN0cm9rZSJdLGJbInN0cm9rZSJdKSkKICAgIG91dHNpZGUgPSBhWyJvdXRzaWRlIl0gKyBiWyJvdXRzaWRlIl0KICAgIG4gPSBhWyJ0YWdnZWQiXSArIGJbInRhZ2dlZCJdCiAgICBzZWVuID0gYVsic2VlbiJdICsgYlsic2VlbiJdCiAgICBvZmYgPSBhWyJvZmZHdWlkZSJdICsgYlsib2ZmR3VpZGUiXQogICAgcHJpbnQoZiIgIHthWydzdHJva2UnXX0gKyB7Ylsnc3Ryb2tlJ119OiB7c2hhcmVkLzEwMDA6LjNmfSBzIGhlbGQgdG9nZXRoZXIsIHtvdXRzaWRlfS97bn0gb3V0c2lkZSwge3NlZW4tb2ZmfS97c2Vlbn0gZGVsaXZlcmVkIG1vdmVzIG9uIGd1aWRlIikKICAgIGNoZWNrKG5vdCBhbnkobWF4KGFbInN0YXJ0TXMiXSxiWyJzdGFydE1zIl0pIDw9IHQgPD0gbWluKGFbImVuZE1zIl0sYlsiZW5kTXMiXSkKICAgICAgICAgICAgICAgICAgZm9yIHQgaW4gZGF0YVsiZHJhZyJdWyJ3aW5kb3dHYWluTXMiXSksICJXaW5kb3cgZ2FpbmVkIGZvY3VzIGR1cmluZyBkcmFnIG92ZXJsYXAiKQpkZWYgc3VtcyhzdWJzZXQpOgogICAgcmV0dXJuIFtzdW0ocltrZXldIGZvciByIGluIHN1YnNldCkgZm9yIGtleSBpbiBbIm91dHNpZGUiLCJ0YWdnZWQiLCJzZW50Iiwic2VlbiIsIm9mZkd1aWRlIl1dCmpvaW50ID0gc3VtcyhbciBmb3IgciBpbiByb3dzIGlmIHJbInN0cm9rZSJdIGluIHBhaXJlZF0pCnNvbG8gPSBzdW1zKFtyIGZvciByIGluIHJvd3MgaWYgclsic3Ryb2tlIl0gbm90IGluIHBhaXJlZF0pCmNoZWNrKGpvaW50ID09IFsyNTUsNTMxLDQyLDQyLDFdIGFuZCBzb2xvID09IFswLDIxLDE2LDE2LDBdLCAiRHJhZyB0b3RhbHMgY2hhbmdlZCIpCmNoZWNrKGJvdGggPT0gMTEwMDUsICJIb2xkIGR1cmF0aW9uIGNoYW5nZWQiKQpjaGVjayhhbGwoclsic2VudCJdID09IHJbInNlZW4iXSBhbmQgclsiZXh0cmEiXSA9PSAwIGZvciByIGluIHJvd3MpLCAiVW5tYXRjaGVkIG1vdmVtZW50IikKcHJpbnQoZiIgIFBhaXJlZCB7am9pbnRbMF19L3tqb2ludFsxXX0gb3V0c2lkZSAoezEwMCpqb2ludFswXS9qb2ludFsxXTouMWZ9JSksIHNvbG8ge3NvbG9bMF19L3tzb2xvWzFdfSIpCnByaW50KCJFeHRyYWN0IGlzIGNvbnNpc3RlbnQuIFRoZSB0d28gbGl2ZSBhdHRlbXB0cyBmYWlsZWQgY29udGludW91cyBjdXJzb3IgaXNvbGF0aW9uLiIpCnByaW50KCJUaGlzIHJlY29tcHV0ZXMgdGhlIHB1Ymxpc2hlZCBtZWFzdXJlcy4gSXQgZG9lcyBub3QgcmVwZWF0IHRoZSBsaXZlIGV4cGVyaW1lbnQuIikKCmNvbnRyb2wgPSBqc29uLmxvYWRzKChQYXRoKF9fZmlsZV9fKS5wYXJlbnQgLyAiZGF0YS9jb250cm9sLmpzb24iKS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikpCnRyaWFscyA9IGNvbnRyb2xbInRyaWFscyJdCmRpcmVjdCA9IFt0IGZvciB0IGluIHRyaWFscyBpZiB0WyJjb25kaXRpb24iXT09ImRpcmVjdCJdCm5lZ2F0aXZlID0gW3QgZm9yIHQgaW4gdHJpYWxzIGlmIHRbImNvbmRpdGlvbiJdPT0iaW50ZW50aW9uYWwgZXJyb3IiXQpjaGVjayhsZW4oZGlyZWN0KT09NCBhbmQgbGVuKG5lZ2F0aXZlKT09MSwgIlVuZXhwZWN0ZWQgY29udHJvbCBjb3VudCIpCmNoZWNrKHsodFsiZmlyc3REb3duIl0sdFsiZmlyc3RVcCJdKSBmb3IgdCBpbiBkaXJlY3R9ID09IHNldChwcm9kdWN0KCJBQiIsIHJlcGVhdD0yKSksICJJbmNvbXBsZXRlIG9yZGVyIG1hdHJpeCIpCmZvciB0IGluIHRyaWFsczoKICAgIGNoZWNrKHRbImluZGVwZW5kZW50UmVsZWFzZSJdIGFuZCB0WyJtYXRjaGVkRmllbGRzIl09PTQsICJSZWxlYXNlIG9yIHR5cGluZyBjaGVjayBmYWlsZWQiKQogICAgY2hlY2soW3BbInBhZ2UiXSBmb3IgcCBpbiB0WyJwYWdlcyJdXT09WyJBIiwiQiJdLCAiVW5leHBlY3RlZCB0YXJnZXRzIikKICAgIGZvciBwIGluIHRbInBhZ2VzIl06CiAgICAgICAgY2hlY2socFsibW92ZXMiXT09KDI0IGlmIHBbInBhZ2UiXT09dFsiZmlyc3RVcCJdIGVsc2UgMjgpLCAiSW5jb3JyZWN0IGNvbnRyb2wgbGVuZ3RoIikKICAgICAgICBjaGVjayhwWyJ3cm9uZyJdPT1pbnQodFsiY29uZGl0aW9uIl09PSJpbnRlbnRpb25hbCBlcnJvciIpLCAiS25vd24gZXJyb3IgY291bnQgZGlmZmVycyIpCnByaW50KCJTZXBhcmF0ZSBoZWFkbGVzcyBjb250cm9sOiAyMDgvMjA4IHJlZ3VsYXIgcG9pbnRzIG1hdGNoZWQuIERldGVjdGVkIGJvdGggaW5qZWN0ZWQgZXJyb3JzLiIpCg==">Verify the measurements ↓ <small>Python 3</small></a></div>
+<div><a download="control.json" href="data:application/json;base64,ewogICJtb2RlIjogIlN5bnRoZXRpYywgb2ZmbGluZSwgdHdvIHBhZ2VzIGluIG9uZSBoZWFkbGVzcyBDaHJvbWl1bSBjb250ZXh0IHBlciB0cmlhbCIsCiAgImNocm9taXVtIjogIjE0NS4wLjc2MzIuNiIsCiAgInBsYXl3cmlnaHQiOiAiMS42Mi4xIiwKICAibm9kZSI6ICJ2MjIuMjMuMSIsCiAgInRyaWFscyI6IFsKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkEiLAogICAgICAiZmlyc3RVcCI6ICJBIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI4LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkEiLAogICAgICAiZmlyc3RVcCI6ICJCIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjgsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI0LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkIiLAogICAgICAiZmlyc3RVcCI6ICJBIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI4LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJkaXJlY3QiLAogICAgICAiZmlyc3REb3duIjogIkIiLAogICAgICAiZmlyc3RVcCI6ICJCIiwKICAgICAgInBhZ2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkEiLAogICAgICAgICAgIm1vdmVzIjogMjgsCiAgICAgICAgICAid3JvbmciOiAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAicGFnZSI6ICJCIiwKICAgICAgICAgICJtb3ZlcyI6IDI0LAogICAgICAgICAgIndyb25nIjogMAogICAgICAgIH0KICAgICAgXSwKICAgICAgImluZGVwZW5kZW50UmVsZWFzZSI6IHRydWUsCiAgICAgICJtYXRjaGVkRmllbGRzIjogNAogICAgfSwKICAgIHsKICAgICAgImNvbmRpdGlvbiI6ICJpbnRlbnRpb25hbCBlcnJvciIsCiAgICAgICJmaXJzdERvd24iOiAiQSIsCiAgICAgICJmaXJzdFVwIjogIkIiLAogICAgICAicGFnZXMiOiBbCiAgICAgICAgewogICAgICAgICAgInBhZ2UiOiAiQSIsCiAgICAgICAgICAibW92ZXMiOiAyOCwKICAgICAgICAgICJ3cm9uZyI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJwYWdlIjogIkIiLAogICAgICAgICAgIm1vdmVzIjogMjQsCiAgICAgICAgICAid3JvbmciOiAxCiAgICAgICAgfQogICAgICBdLAogICAgICAiaW5kZXBlbmRlbnRSZWxlYXNlIjogdHJ1ZSwKICAgICAgIm1hdGNoZWRGaWVsZHMiOiA0CiAgICB9CiAgXQp9Cg==">Headless results ↓ <small>JSON</small></a><a download="control.cjs" href="data:text/plain;base64,IyEvdXNyL2Jpbi9lbnYgbm9kZQovLyBBIHBvc2l0aXZlIGNvbnRyb2wgYW5kIGEgZGVsaWJlcmF0ZSBlcnJvci4gTm8gbGl2ZSBhZ2VudCBvciBkZXNrdG9wIGlucHV0LgovLyBVc2UgYSBkaXNwb3NhYmxlIGJyb3dzZXIgY29udGV4dC4gT25seSBsb2NhbGx5IHN1cHBsaWVkIG1hcmt1cCBpcyBsb2FkZWQuCid1c2Ugc3RyaWN0Jwpjb25zdCB7IGNocm9taXVtIH0gPSByZXF1aXJlKCdwbGF5d3JpZ2h0JykKY29uc3QgYXNzZXJ0ID0gcmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0JykKY29uc3QgbmFtZXMgPSBbJ0EnLCAnQiddCmNvbnN0IHdhaXQgPSBtcyA9PiBuZXcgUHJvbWlzZShyZXNvbHZlID0+IHNldFRpbWVvdXQocmVzb2x2ZSwgbXMpKQoKYXN5bmMgZnVuY3Rpb24gbWFrZVBhZ2UoY29udGV4dCkgewogIGNvbnN0IHBhZ2UgPSBhd2FpdCBjb250ZXh0Lm5ld1BhZ2UoKQogIGF3YWl0IHBhZ2Uuc2V0Q29udGVudCgnPCFkb2N0eXBlIGh0bWw+PHN0eWxlPmh0bWwsYm9keXttYXJnaW46MH1tYWlue3dpZHRoOjM2MHB4O2hlaWdodDozMDBweDt0b3VjaC1hY3Rpb246bm9uZTt1c2VyLXNlbGVjdDpub25lfTwvc3R5bGU+PG1haW4+PC9tYWluPjxpbnB1dD48aW5wdXQ+JykKICBhd2FpdCBwYWdlLmV2YWx1YXRlKCgpID0+IHsKICAgIGNvbnN0IHBhZCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ21haW4nKQogICAgY29uc3Qgc3RhdGUgPSB3aW5kb3cucHJvYmUgPSB7IGVkZ2VzOiBbXSwgcG9pbnRzOiBbXSwgZG93bjogZmFsc2UsIHNoaWZ0OiBmYWxzZSwgZmF1bHRzOiBbXSB9CiAgICBwYWQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcmRvd24nLCBlID0+IHsKICAgICAgaWYgKHN0YXRlLmRvd24gfHwgZS5idXR0b25zICE9PSAxKSBzdGF0ZS5mYXVsdHMucHVzaCgnYmFkIHByZXNzJykKICAgICAgc3RhdGUuZWRnZXMucHVzaCgncHJlc3MnKQogICAgICBzdGF0ZS5kb3duID0gdHJ1ZQogICAgICBwYWQuc2V0UG9pbnRlckNhcHR1cmUoZS5wb2ludGVySWQpCiAgICB9KQogICAgcGFkLmFkZEV2ZW50TGlzdGVuZXIoJ3BvaW50ZXJtb3ZlJywgZSA9PiB7CiAgICAgIGlmICghc3RhdGUuZG93bikgcmV0dXJuCiAgICAgIGlmIChlLmJ1dHRvbnMgIT09IDEgfHwgIXBhZC5oYXNQb2ludGVyQ2FwdHVyZShlLnBvaW50ZXJJZCkpIHN0YXRlLmZhdWx0cy5wdXNoKCdidXR0b24gb3IgY2FwdHVyZSBsb3N0JykKICAgICAgc3RhdGUucG9pbnRzLnB1c2goW2UuY2xpZW50WCwgZS5jbGllbnRZXSkKICAgIH0pCiAgICBwYWQuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcnVwJywgKCkgPT4gewogICAgICBzdGF0ZS5lZGdlcy5wdXNoKCdyZWxlYXNlJykKICAgICAgc3RhdGUuZG93biA9IGZhbHNlCiAgICB9KQogICAgcGFkLmFkZEV2ZW50TGlzdGVuZXIoJ2xvc3Rwb2ludGVyY2FwdHVyZScsICgpID0+IHsKICAgICAgaWYgKHN0YXRlLmRvd24pIHN0YXRlLmZhdWx0cy5wdXNoKCdlYXJseSBsb3NzIG9mIGNhcHR1cmUnKQogICAgfSkKICAgIHBhZC5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyY2FuY2VsJywgKCkgPT4gc3RhdGUuZmF1bHRzLnB1c2goJ2NhbmNlbCcpKQogICAgZm9yIChjb25zdCBldmVudCBvZiBbJ2tleWRvd24nLCAna2V5dXAnXSkgewogICAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcihldmVudCwgZSA9PiB7CiAgICAgICAgaWYgKGUua2V5ICE9PSAnU2hpZnQnKSByZXR1cm4KICAgICAgICBzdGF0ZS5zaGlmdCA9IGV2ZW50ID09PSAna2V5ZG93bicKICAgICAgICBzdGF0ZS5lZGdlcy5wdXNoKHN0YXRlLnNoaWZ0ID8gJ3NoaWZ0IGRvd24nIDogJ3NoaWZ0IHVwJykKICAgICAgfSkKICAgIH0KICB9KQogIHJldHVybiBwYWdlCn0KCmZ1bmN0aW9uIHBvaW50KGksIHN0ZXApIHsKICAvLyBTZXBhcmF0ZSB3YXZlZm9ybXMuIFN0ZXAgMTQgaW5jbHVkZXMgYSByZWFsLCBpbnRlbnRpb25hbCB0dXJuLgogIGNvbnN0IGNlbnRlciA9IGkgPyAyNjEgOiA3OQogIGNvbnN0IHdhdmUgPSBNYXRoLnJvdW5kKDI5ICogTWF0aC5zaW4oc3RlcCAqIChpID8gMC43NiA6IDAuNDMpKSkKICByZXR1cm4gW2NlbnRlciArIHdhdmUgKyAoc3RlcCA9PT0gMTQgPyAzNSA6IDApLCAyMiArIHN0ZXAgKiA3XQp9Cgphc3luYyBmdW5jdGlvbiB0cmlhbChicm93c2VyLCBzdGFydCwgZW5kLCBpbmplY3QpIHsKICBjb25zdCBjb250ZXh0ID0gYXdhaXQgYnJvd3Nlci5uZXdDb250ZXh0KHtvZmZsaW5lOnRydWUsIHZpZXdwb3J0Ont3aWR0aDozNjAsIGhlaWdodDozODB9fSkKICB0cnkgewogICAgY29uc3QgcGFnZXMgPSBbYXdhaXQgbWFrZVBhZ2UoY29udGV4dCksIGF3YWl0IG1ha2VQYWdlKGNvbnRleHQpXQogICAgY29uc3QgZXhwZWN0ZWQgPSBbW10sIFtdXQogICAgY29uc3QgZ2V0ID0gaSA9PiBwYWdlc1tpXS5ldmFsdWF0ZSgoKSA9PiB3aW5kb3cucHJvYmUpCiAgICBhc3luYyBmdW5jdGlvbiBtb3ZlKGksIHN0ZXApIHsKICAgICAgZXhwZWN0ZWRbaV0ucHVzaChwb2ludChpLHN0ZXApKQogICAgICAvLyBJbiB0aGUgbmVnYXRpdmUgY29udHJvbCwgZ2l2ZSBlYWNoIHBhZ2Ugb25lIHBvaW50IGZyb20gdGhlIG90aGVyIGN1cnZlLgogICAgICBjb25zdCBzb3VyY2UgPSBpbmplY3QgJiYgc3RlcCA9PT0gMTYgPyAxLWkgOiBpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLm1vdmUoLi4ucG9pbnQoc291cmNlLHN0ZXApKQogICAgfQogICAgYXN5bmMgZnVuY3Rpb24gcmVsZWFzZShpKSB7CiAgICAgIGF3YWl0IHBhZ2VzW2ldLmtleWJvYXJkLnVwKCdTaGlmdCcpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLnVwKCkKICAgIH0KICAgIGZvciAoY29uc3QgaSBvZiBbc3RhcnQsIDEtc3RhcnRdKSB7CiAgICAgIGF3YWl0IHBhZ2VzW2ldLm1vdXNlLm1vdmUoLi4ucG9pbnQoaSwwKSkKICAgICAgYXdhaXQgcGFnZXNbaV0ubW91c2UuZG93bigpCiAgICAgIGF3YWl0IHBhZ2VzW2ldLmtleWJvYXJkLmRvd24oJ1NoaWZ0JykKICAgIH0KICAgIGZvciAoY29uc3QgaSBvZiBbMCwxXSkgewogICAgICBjb25zdCBzdGF0ZSA9IGF3YWl0IGdldChpKQogICAgICBhc3NlcnQub2soc3RhdGUuZG93biAmJiBzdGF0ZS5zaGlmdCwgJ0JvdGggcGFnZXMgbXVzdCBob2xkIGJvdGggY29udHJvbHMnKQogICAgfQogICAgZm9yIChsZXQgc3RlcD0xOyBzdGVwPD0yODsgc3RlcCsrKSB7CiAgICAgIC8vIFN0YWdnZXJlZCBwYXVzZXMgdGVzdCB3aGV0aGVyIHRoZSBvdGhlciBwYWdlIGNhbiBrZWVwIG1vdmluZy4KICAgICAgY29uc3QgYWN0aXZlID0gc3RlcD49NyAmJiBzdGVwPD0xMCA/IFsxXSA6IHN0ZXA+PTE5ICYmIHN0ZXA8PTIyID8gWzBdIDogWzAsMV0KICAgICAgYXdhaXQgUHJvbWlzZS5hbGwoYWN0aXZlLm1hcChpPT5tb3ZlKGksc3RlcCkpKQogICAgICBhd2FpdCB3YWl0KDE4KQogICAgfQogICAgYXdhaXQgcmVsZWFzZShlbmQpCiAgICBjb25zdCBzdXJ2aXZvciA9IGF3YWl0IGdldCgxLWVuZCkKICAgIGFzc2VydC5vayhzdXJ2aXZvci5kb3duICYmIHN1cnZpdm9yLnNoaWZ0LCAnUGVlciByZWxlYXNlIGVuZGVkIHRoZSBvdGhlciBob2xkJykKICAgIGZvciAobGV0IHN0ZXA9Mjk7IHN0ZXA8PTMyOyBzdGVwKyspIGF3YWl0IG1vdmUoMS1lbmQsc3RlcCkKICAgIGF3YWl0IHJlbGVhc2UoMS1lbmQpCiAgICBjb25zdCBtZWFzdXJlbWVudHMgPSBbXQogICAgZm9yIChjb25zdCBpIG9mIFswLDFdKSB7CiAgICAgIGNvbnN0IHN0YXRlID0gYXdhaXQgZ2V0KGkpCiAgICAgIGFzc2VydC5kZWVwRXF1YWwoc3RhdGUuZWRnZXMsWydwcmVzcycsJ3NoaWZ0IGRvd24nLCdzaGlmdCB1cCcsJ3JlbGVhc2UnXSkKICAgICAgYXNzZXJ0LmRlZXBFcXVhbChzdGF0ZS5mYXVsdHMsW10pCiAgICAgIGFzc2VydC5vayghc3RhdGUuZG93biAmJiAhc3RhdGUuc2hpZnQpCiAgICAgIGFzc2VydC5lcXVhbChzdGF0ZS5wb2ludHMubGVuZ3RoLGV4cGVjdGVkW2ldLmxlbmd0aCwnTW92ZSBjb3VudCBjaGFuZ2VkJykKICAgICAgY29uc3Qgd3JvbmcgPSBzdGF0ZS5wb2ludHMuZmlsdGVyKChbeCx5XSxqKT0+eCE9PWV4cGVjdGVkW2ldW2pdWzBdIHx8IHkhPT1leHBlY3RlZFtpXVtqXVsxXSkubGVuZ3RoCiAgICAgIGFzc2VydC5lcXVhbCh3cm9uZyxpbmplY3Q/MTowLCdQYXRoIGNoZWNrIHJldHVybmVkIGFuIHVuZXhwZWN0ZWQgbWlzbWF0Y2ggY291bnQnKQogICAgICBtZWFzdXJlbWVudHMucHVzaCh7cGFnZTpuYW1lc1tpXSxtb3ZlczpzdGF0ZS5wb2ludHMubGVuZ3RoLHdyb25nfSkKICAgIH0KCiAgICBhd2FpdCBQcm9taXNlLmFsbChwYWdlcy5tYXAoYXN5bmMgcD0+cC5sb2NhdG9yKCdpbnB1dCcpLmZpcnN0KCkuZm9jdXMoKSkpCiAgICBmb3IgKGNvbnN0IFthLGJdIG9mIFtbJ2QnLCdyJ10sWydpJywnZSddLFsndicsJ2UnXSxbJ2UnLCdmJ10sWydUYWInLCdUYWInXSxbJzEnLCc5J11dKSB7CiAgICAgIGF3YWl0IFByb21pc2UuYWxsKFtwYWdlc1swXS5rZXlib2FyZC5wcmVzcyhhKSxwYWdlc1sxXS5rZXlib2FyZC5wcmVzcyhiKV0pCiAgICB9CiAgICBjb25zdCB0ZXh0ID0gYXdhaXQgUHJvbWlzZS5hbGwocGFnZXMubWFwKHA9PnAubG9jYXRvcignaW5wdXQnKS5ldmFsdWF0ZUFsbCh4cz0+eHMubWFwKHg9PngudmFsdWUpKSkpCiAgICBhc3NlcnQuZGVlcEVxdWFsKHRleHQsW1snZGl2ZScsJzEnXSxbJ3JlZWYnLCc5J11dKQogICAgcmV0dXJuIHtjb25kaXRpb246aW5qZWN0PydpbnRlbnRpb25hbCBlcnJvcic6J2RpcmVjdCcsZmlyc3REb3duOm5hbWVzW3N0YXJ0XSxmaXJzdFVwOm5hbWVzW2VuZF0sCiAgICAgICAgICAgIHBhZ2VzOm1lYXN1cmVtZW50cyxpbmRlcGVuZGVudFJlbGVhc2U6dHJ1ZSxtYXRjaGVkRmllbGRzOjR9CiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGNvbnRleHQuY2xvc2UoKQogIH0KfQoKYXN5bmMgZnVuY3Rpb24gbWFpbigpIHsKICBjb25zdCBicm93c2VyID0gYXdhaXQgY2hyb21pdW0ubGF1bmNoKHtoZWFkbGVzczp0cnVlLGV4ZWN1dGFibGVQYXRoOnByb2Nlc3MuZW52LlBXX0NIUk9NSVVNX1BBVEggfHwgdW5kZWZpbmVkfSkKICB0cnkgewogICAgY29uc3QgcmVwb3J0ID0ge21vZGU6J1N5bnRoZXRpYywgb2ZmbGluZSwgdHdvIHBhZ2VzIGluIG9uZSBoZWFkbGVzcyBDaHJvbWl1bSBjb250ZXh0IHBlciB0cmlhbCcsCiAgICAgIGNocm9taXVtOmJyb3dzZXIudmVyc2lvbigpLHBsYXl3cmlnaHQ6cmVxdWlyZSgncGxheXdyaWdodC9wYWNrYWdlLmpzb24nKS52ZXJzaW9uLG5vZGU6cHJvY2Vzcy52ZXJzaW9uLHRyaWFsczpbXX0KICAgIGZvciAoY29uc3QgaSBvZiBbMCwxXSkgZm9yIChjb25zdCBqIG9mIFswLDFdKSByZXBvcnQudHJpYWxzLnB1c2goYXdhaXQgdHJpYWwoYnJvd3NlcixpLGosZmFsc2UpKQogICAgcmVwb3J0LnRyaWFscy5wdXNoKGF3YWl0IHRyaWFsKGJyb3dzZXIsMCwxLHRydWUpKQogICAgY29uc29sZS5sb2coSlNPTi5zdHJpbmdpZnkocmVwb3J0LG51bGwsMikpCiAgfSBmaW5hbGx5IHsKICAgIGF3YWl0IGJyb3dzZXIuY2xvc2UoKQogIH0KfQptYWluKCkuY2F0Y2goZXJyb3I9Pntjb25zb2xlLmVycm9yKGVycm9yKTtwcm9jZXNzLmV4aXRDb2RlPTF9KQo=">Run the control ↓ <small>Node + Playwright</small></a></div>
+</div>
+<p class="fine" style="margin-top:18px">For the checker, put both JSON files in a <code>data</code> folder beside <code>verify.py</code>. Run <code>python3 verify.py</code>. The control needs Playwright and Chromium. See <a href="#methods">methods</a> for details.</p>
+</section>
+</main>
+<footer><p class="fine">Independent research preview · One M4 Mac mini · macOS 26.1 · No affiliation with OpenAI · <a href="https://github.com/tanish2k/many-skydives">Source on GitHub ↗</a></p><a href="#top">Back to top ↑</a></footer>
+<script>
+'use strict'
+const live={"study":"Who gets the pointer?","sample":"One Mac mini M4, macOS 26.1, December 2026. Each version is a distinct test. Times in milliseconds are relative within the test.","forms":{"version":"1.7.0","runs":[{"focus":"Both background","receiver":"A","pages":[{"side":"A","actions":17,"tabs":1,"profile":1,"redirected":0,"matches":2,"errors":0,"editMs":[0,17,26,63,3644,3680,3734,4946,4981,5018,5045,8669,8714,8751,8768,8819]},{"side":"B","actions":19,"tabs":1,"profile":2,"redirected":19,"matches":2,"errors":0,"editMs":[1212,1267,1294,1330,1367,4728,4784,4847,5929,5965,6002,6029,9661,9697,9735,9761,9797,9835]}],"overlapMs":7607,"windowGains":0},{"focus":"A toolbar","receiver":"A","pages":[{"side":"A","actions":17,"tabs":1,"profile":2,"redirected":0,"matches":2,"errors":0,"editMs":[0,37,64,99,3132,3188,3216,4322,4368,4405,4430,7481,7537,7564,7582,7636]},{"side":"B","actions":19,"tabs":1,"profile":1,"redirected":19,"matches":2,"errors":0,"editMs":[2803,2856,2883,2920,2947,5978,6022,6049,7417,7472,7499,7537,10565,10602,10639,10666,10703,10757]}],"overlapMs":4833,"windowGains":0},{"focus":"B toolbar","receiver":"B","pages":[{"side":"A","actions":17,"tabs":1,"profile":1,"redirected":17,"matches":2,"errors":0,"editMs":[771,817,855,901,4487,4541,4572,5666,5724,5751,5769,9425,9470,9488,9524,9552]},{"side":"B","actions":19,"tabs":1,"profile":2,"redirected":0,"matches":2,"errors":0,"editMs":[0,36,73,118,153,3813,3857,3884,5034,5070,5125,5151,8537,8574,8620,8636,8672,8709]}],"overlapMs":7938,"windowGains":0}],"otherAttemptsWithoutInput":1},"shift":{"version":"1.6.0","keys":[{"receiver":"B","durationMs":6018,"peak":100,"initial":72,"released":true,"side":"A","downMs":0,"upMs":6017},{"receiver":"B","durationMs":4033,"peak":100,"initial":74,"released":true,"side":"B","downMs":1859,"upMs":5892},{"receiver":"B","durationMs":1188,"peak":97,"initial":65,"released":true,"side":"A","downMs":69345,"upMs":70532},{"receiver":"B","durationMs":3050,"peak":100,"initial":67,"released":true,"side":"B","downMs":72599,"upMs":75649},{"receiver":"B","durationMs":1247,"peak":98,"initial":69,"released":true,"side":"A","downMs":86098,"upMs":87345},{"receiver":"B","durationMs":1894,"peak":100,"initial":73,"released":true,"side":"B","downMs":87740,"upMs":89634},{"receiver":"B","durationMs":1840,"peak":100,"initial":68,"released":true,"side":"B","downMs":102759,"upMs":104599},{"receiver":"B","durationMs":1177,"peak":98,"initial":70,"released":true,"side":"A","downMs":103054,"upMs":104232}],"overlapWindowGains":[0,0]},"drag":{"version":"1.10.0","strokes":[{"stroke":"A1","startMs":0,"endMs":5381,"tagged":7,"outside":0,"sent":7,"seen":7,"extra":0,"offGuide":0},{"stroke":"A2","startMs":7327,"endMs":14134,"tagged":101,"outside":43,"sent":11,"seen":11,"extra":0,"offGuide":0},{"stroke":"A3","startMs":17885,"endMs":25584,"tagged":160,"outside":79,"sent":10,"seen":10,"extra":0,"offGuide":0},{"stroke":"B1","startMs":9914,"endMs":16798,"tagged":108,"outside":53,"sent":10,"seen":10,"extra":0,"offGuide":1},{"stroke":"B2","startMs":18799,"endMs":26487,"tagged":162,"outside":80,"sent":11,"seen":11,"extra":0,"offGuide":0},{"stroke":"B3","startMs":29336,"endMs":33149,"tagged":14,"outside":0,"sent":9,"seen":9,"extra":0,"offGuide":0}],"windowGainMs":[1989]},"instrument":{"version":"1.4.0","stageMs":18314,"audioFlagMs":14014}}
+const control={"mode":"Synthetic, offline, two pages in one headless Chromium context per trial","chromium":"145.0.7632.6","playwright":"1.62.1","node":"v22.23.1","trials":[{"condition":"direct","firstDown":"A","firstUp":"A","pages":[{"page":"A","moves":24,"wrong":0},{"page":"B","moves":28,"wrong":0}],"independentRelease":true,"matchedFields":4},{"condition":"direct","firstDown":"A","firstUp":"B","pages":[{"page":"A","moves":28,"wrong":0},{"page":"B","moves":24,"wrong":0}],"independentRelease":true,"matchedFields":4},{"condition":"direct","firstDown":"B","firstUp":"A","pages":[{"page":"A","moves":24,"wrong":0},{"page":"B","moves":28,"wrong":0}],"independentRelease":true,"matchedFields":4},{"condition":"direct","firstDown":"B","firstUp":"B","pages":[{"page":"A","moves":28,"wrong":0},{"page":"B","moves":24,"wrong":0}],"independentRelease":true,"matchedFields":4},{"condition":"intentional error","firstDown":"A","firstUp":"B","pages":[{"page":"A","moves":28,"wrong":1},{"page":"B","moves":24,"wrong":1}],"independentRelease":true,"matchedFields":4}]}
+const byId=id=>document.getElementById(id)
+const setText=(id,text)=>{byId(id).textContent=text}
+const percent=(n,total)=>(100*n/total).toFixed(1)+'%'
+function choose(kind,fn,initial){
+  const buttons=document.querySelectorAll('[data-'+kind+']')
+  function update(index){
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[kind]===index)))
+    fn(index)
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>update(+b.dataset[kind])))
+  update(initial)
+}
+function drag(index){
+  const sets=[['A1','B3'],['A2','B1'],['A3','B2'],['A2','B1','A3','B2']]
+  const strokes=live.drag.strokes.filter(s=>sets[index].includes(s.stroke))
+  const count=k=>strokes.reduce((n,s)=>n+s[k],0)
+  const total=count('tagged'),outside=count('outside'),delivered=count('seen'),off=count('offGuide')
+  for(const [key,n,d] of [['In',outside,total],['Out',delivered-off,delivered]]){
+    byId('stat'+key).innerHTML='<b>'+n+'</b> <span>/ '+d+'</span>'
+    byId('bar'+key).style.width=percent(n,d)
+  }
+  setText('msgIn',percent(outside,total)+' of incoming drag samples were outside.')
+  setText('msgOut',off?'One delivered move went off the guide.':'Every move the pages received was on the guide.')
+  let ms=0
+  for(const a of strokes.filter(s=>s.stroke[0]==='A'))for(const b of strokes.filter(s=>s.stroke[0]==='B')){
+    ms+=Math.max(0,Math.min(a.endMs,b.endMs)-Math.max(a.startMs,b.startMs))
+  }
+  setText('hold',ms?(index===3?'Both pairs':sets[index].join(' + '))+'  ·  '+(ms/1000).toFixed(3)+' seconds held together  ·  no browser focus gains during overlap':'A1 and B3  ·  two separate solo strokes  ·  one browser focus gain during A1')
+}
+function keys(index){
+  const run=live.forms.runs[index]
+  const total=Math.max(...run.pages.flatMap(p=>p.editMs))
+  setText('received',run.pages.reduce((s,p)=>s+p.actions,0)+' via '+run.receiver)
+  const chart=byId('editChart')
+  chart.replaceChildren()
+  for(const p of run.pages){
+    setText('key'+p.side,p.actions+' to '+p.side)
+    setText('who'+p.side,'Profile '+p.profile+' · '+p.editMs.length+' edits + Tab')
+    const row=document.createElement('div')
+    row.className='edits'
+    const t=p.editMs, last=t[t.length-1]
+    const span='<span class="span" style="left:'+t[0]*100/total+'%;width:'+(last-t[0])*100/total+'%"></span>'
+    const ticks=t.map(n=>'<i style="left:'+n*100/total+'%"></i>').join('')
+    row.innerHTML='<span class="dot'+p.side+'">'+p.side+'</span><div class="track '+p.side.toLowerCase()+'">'+span+ticks+'</div>'
+    chart.append(row)
+  }
+  const scale=document.createElement('div')
+  scale.className='scale'
+  scale.innerHTML='<span>0 s</span><span>'+(total/2000).toFixed(2)+' s</span><span>'+(total/1000).toFixed(3)+' s</span>'
+  chart.append(scale)
+  setText('keySummary','All 4 fields matched. Edit spans overlapped for '+(run.overlapMs/1000).toFixed(3)+' seconds.')
+}
+choose('drag',drag,2)
+choose('key',keys,2)
+setText('cleanCount',control.trials.filter(t=>t.condition==='direct').flatMap(t=>t.pages).reduce((s,x)=>s+x.moves-x.wrong,0))
+setText('badCount',control.trials.filter(t=>t.condition==='intentional error').flatMap(t=>t.pages).reduce((s,x)=>s+x.wrong,0))
+function reveal(){
+ const target=byId(location.hash.slice(1))
+ if(target&&target.tagName==='DETAILS'){target.open=true;target.scrollIntoView()}
+}
+addEventListener('hashchange',reveal)
+document.querySelectorAll('a[href="#methods"]').forEach(link=>link.addEventListener('click',()=>{byId('methods').open=true}))
+reveal()
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Many Skydives"
+  short_description: "Build and test two Skydive sessions on one Mac"
+  default_prompt: "Use $many-skydives to build Direct Browser and the launcher, then run the offline tests."

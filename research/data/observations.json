@@ -1,0 +1,370 @@
+{
+  "study": "Who gets the pointer?",
+  "sample": "One Mac mini M4, macOS 26.1, December 2026. Each version is a distinct test. Times in milliseconds are relative within the test.",
+  "forms": {
+    "version": "1.7.0",
+    "runs": [
+      {
+        "focus": "Both background",
+        "receiver": "A",
+        "pages": [
+          {
+            "side": "A",
+            "actions": 17,
+            "tabs": 1,
+            "profile": 1,
+            "redirected": 0,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              0,
+              17,
+              26,
+              63,
+              3644,
+              3680,
+              3734,
+              4946,
+              4981,
+              5018,
+              5045,
+              8669,
+              8714,
+              8751,
+              8768,
+              8819
+            ]
+          },
+          {
+            "side": "B",
+            "actions": 19,
+            "tabs": 1,
+            "profile": 2,
+            "redirected": 19,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              1212,
+              1267,
+              1294,
+              1330,
+              1367,
+              4728,
+              4784,
+              4847,
+              5929,
+              5965,
+              6002,
+              6029,
+              9661,
+              9697,
+              9735,
+              9761,
+              9797,
+              9835
+            ]
+          }
+        ],
+        "overlapMs": 7607,
+        "windowGains": 0
+      },
+      {
+        "focus": "A toolbar",
+        "receiver": "A",
+        "pages": [
+          {
+            "side": "A",
+            "actions": 17,
+            "tabs": 1,
+            "profile": 2,
+            "redirected": 0,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              0,
+              37,
+              64,
+              99,
+              3132,
+              3188,
+              3216,
+              4322,
+              4368,
+              4405,
+              4430,
+              7481,
+              7537,
+              7564,
+              7582,
+              7636
+            ]
+          },
+          {
+            "side": "B",
+            "actions": 19,
+            "tabs": 1,
+            "profile": 1,
+            "redirected": 19,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              2803,
+              2856,
+              2883,
+              2920,
+              2947,
+              5978,
+              6022,
+              6049,
+              7417,
+              7472,
+              7499,
+              7537,
+              10565,
+              10602,
+              10639,
+              10666,
+              10703,
+              10757
+            ]
+          }
+        ],
+        "overlapMs": 4833,
+        "windowGains": 0
+      },
+      {
+        "focus": "B toolbar",
+        "receiver": "B",
+        "pages": [
+          {
+            "side": "A",
+            "actions": 17,
+            "tabs": 1,
+            "profile": 1,
+            "redirected": 17,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              771,
+              817,
+              855,
+              901,
+              4487,
+              4541,
+              4572,
+              5666,
+              5724,
+              5751,
+              5769,
+              9425,
+              9470,
+              9488,
+              9524,
+              9552
+            ]
+          },
+          {
+            "side": "B",
+            "actions": 19,
+            "tabs": 1,
+            "profile": 2,
+            "redirected": 0,
+            "matches": 2,
+            "errors": 0,
+            "editMs": [
+              0,
+              36,
+              73,
+              118,
+              153,
+              3813,
+              3857,
+              3884,
+              5034,
+              5070,
+              5125,
+              5151,
+              8537,
+              8574,
+              8620,
+              8636,
+              8672,
+              8709
+            ]
+          }
+        ],
+        "overlapMs": 7938,
+        "windowGains": 0
+      }
+    ],
+    "otherAttemptsWithoutInput": 1
+  },
+  "shift": {
+    "version": "1.6.0",
+    "keys": [
+      {
+        "receiver": "B",
+        "durationMs": 6018,
+        "peak": 100,
+        "initial": 72,
+        "released": true,
+        "side": "A",
+        "downMs": 0,
+        "upMs": 6017
+      },
+      {
+        "receiver": "B",
+        "durationMs": 4033,
+        "peak": 100,
+        "initial": 74,
+        "released": true,
+        "side": "B",
+        "downMs": 1859,
+        "upMs": 5892
+      },
+      {
+        "receiver": "B",
+        "durationMs": 1188,
+        "peak": 97,
+        "initial": 65,
+        "released": true,
+        "side": "A",
+        "downMs": 69345,
+        "upMs": 70532
+      },
+      {
+        "receiver": "B",
+        "durationMs": 3050,
+        "peak": 100,
+        "initial": 67,
+        "released": true,
+        "side": "B",
+        "downMs": 72599,
+        "upMs": 75649
+      },
+      {
+        "receiver": "B",
+        "durationMs": 1247,
+        "peak": 98,
+        "initial": 69,
+        "released": true,
+        "side": "A",
+        "downMs": 86098,
+        "upMs": 87345
+      },
+      {
+        "receiver": "B",
+        "durationMs": 1894,
+        "peak": 100,
+        "initial": 73,
+        "released": true,
+        "side": "B",
+        "downMs": 87740,
+        "upMs": 89634
+      },
+      {
+        "receiver": "B",
+        "durationMs": 1840,
+        "peak": 100,
+        "initial": 68,
+        "released": true,
+        "side": "B",
+        "downMs": 102759,
+        "upMs": 104599
+      },
+      {
+        "receiver": "B",
+        "durationMs": 1177,
+        "peak": 98,
+        "initial": 70,
+        "released": true,
+        "side": "A",
+        "downMs": 103054,
+        "upMs": 104232
+      }
+    ],
+    "overlapWindowGains": [
+      0,
+      0
+    ]
+  },
+  "drag": {
+    "version": "1.10.0",
+    "strokes": [
+      {
+        "stroke": "A1",
+        "startMs": 0,
+        "endMs": 5381,
+        "tagged": 7,
+        "outside": 0,
+        "sent": 7,
+        "seen": 7,
+        "extra": 0,
+        "offGuide": 0
+      },
+      {
+        "stroke": "A2",
+        "startMs": 7327,
+        "endMs": 14134,
+        "tagged": 101,
+        "outside": 43,
+        "sent": 11,
+        "seen": 11,
+        "extra": 0,
+        "offGuide": 0
+      },
+      {
+        "stroke": "A3",
+        "startMs": 17885,
+        "endMs": 25584,
+        "tagged": 160,
+        "outside": 79,
+        "sent": 10,
+        "seen": 10,
+        "extra": 0,
+        "offGuide": 0
+      },
+      {
+        "stroke": "B1",
+        "startMs": 9914,
+        "endMs": 16798,
+        "tagged": 108,
+        "outside": 53,
+        "sent": 10,
+        "seen": 10,
+        "extra": 0,
+        "offGuide": 1
+      },
+      {
+        "stroke": "B2",
+        "startMs": 18799,
+        "endMs": 26487,
+        "tagged": 162,
+        "outside": 80,
+        "sent": 11,
+        "seen": 11,
+        "extra": 0,
+        "offGuide": 0
+      },
+      {
+        "stroke": "B3",
+        "startMs": 29336,
+        "endMs": 33149,
+        "tagged": 14,
+        "outside": 0,
+        "sent": 9,
+        "seen": 9,
+        "extra": 0,
+        "offGuide": 0
+      }
+    ],
+    "windowGainMs": [
+      1989
+    ]
+  },
+  "instrument": {
+    "version": "1.4.0",
+    "stageMs": 18314,
+    "audioFlagMs": 14014
+  }
+}

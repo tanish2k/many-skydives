@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+body{--accent:#0756bd;--pale:#eef5ff;--ink:#142e3a;margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(170deg,var(--pale),#fff 64%);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+.B{--accent:#ab3909;--pale:#fff3eb}
+main{padding:22px 0 max(22px,9vh);width:min(84%,570px)}
+.brand{font-size:14px;font-weight:650;color:var(--accent);display:flex;align-items:center;gap:10px}
+.brand span{color:white;background:var(--accent);border-radius:10px;font-size:18px;display:grid;place-items:center;width:34px;height:34px}
+h1{font-size:clamp(28px,4.6vw,38px);font-weight:680;letter-spacing:-.033em;margin:18px 0 20px}
+form{padding:6px;display:flex;background:white;gap:6px;border:1px solid #c4d2de;border-radius:16px;box-shadow:0 5px 21px #142e3a0a}
+form:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--pale)}
+input,button{font:inherit;border:none;color:inherit}
+input{min-width:0;flex:1;padding:0 10px;outline:none;background:none;font-size:16px}
+button{background:var(--accent);border-radius:10px;color:white;padding:0 16px;height:42px;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(.92)}
+button span{margin-left:6px}
+p{color:#516873;font-size:13px;line-height:1.5;margin:14px 0}

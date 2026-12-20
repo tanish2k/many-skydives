@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Many Skydives — Who gets the pointer?</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#171a1d;--faint:#636660;--line:#d0d1ca;--blue:#1745d8;--rust:#b63b12;--orange:#ff7848;--ice:#96b9ff;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #ae6304;outline-offset:4px}
+main,header,footer{width:min(1130px,90%);margin:auto}
+header,nav,.row,.modes,.pick,.mark{display:flex;align-items:center;gap:18px}
+header,.row{justify-content:space-between}
+header{min-height:78px;border-bottom:1px solid var(--ink)}
+header a,footer a{color:inherit}
+nav{font-size:14px;gap:24px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.mark{font-weight:670;gap:12px;letter-spacing:-.025em}
+.mono,.number,button,summary span,.meta{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.065em}
+.meta,.fine,.label{color:var(--faint)}
+.meta{font-weight:500}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:7%;align-items:end;padding:clamp(48px,6vw,80px) 0 46px}
+h1,h2,h3,h4,p,figure{margin:0}
+h1{font-size:clamp(68px,7.8vw,114px);letter-spacing:-.044em;word-spacing:.01em;line-height:1.01;font-weight:700;margin-top:17px}
+h1 em{color:var(--blue);font:italic 1.08em/.84 "Iowan Old Style",Georgia,serif;letter-spacing:-.05em}
+h2{font-size:clamp(35px,4vw,56px);letter-spacing:-.035em;line-height:1.08;font-weight:650;text-wrap:balance}
+h3{font-size:26px;letter-spacing:-.03em;line-height:1.2}
+h4{font-size:20px;line-height:1.3;letter-spacing:-.015em}
+.lead{font-size:clamp(20px,1.95vw,27px);line-height:1.3;letter-spacing:-.024em;margin:0 0 17px;font-weight:540}
+.fine{font-size:14px;line-height:1.5}
+.dotA,.dotB{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;background:var(--blue);color:white;font:700 13px/1 var(--mono)}
+.dotB{background:var(--rust)}
+.a{color:var(--blue)}.b{color:var(--rust)}
+section{scroll-margin-top:25px}
+.experiment{background:var(--ink);color:var(--paper);padding:clamp(20px,3vw,39px);border-radius:14px}
+.experiment .meta,.experiment .fine,.experiment .label{color:#c0c5c9}
+.modes{flex-wrap:wrap;gap:5px}
+button{border:1px solid #b6b9bb;padding:10px 13px;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0}
+button:hover{border-color:currentColor}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.experiment button{border-color:#52575a}
+.experiment button:hover{border-color:#b4babe}
+.experiment button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.experiment :focus-visible{outline-color:#ffcd83}
+.drag-grid{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin:32px 0 21px}
+.label{font-size:14px}
+.stat{font-size:clamp(46px,5.8vw,81px);font-weight:620;letter-spacing:-.04em;line-height:1.12;margin:5px 0}
+.stat b{font-weight:620;color:var(--orange)}
+.stat.blue b{color:var(--ice)}
+.stat span{font-size:.59em;color:#bdc3c8;font-weight:480;letter-spacing:-.04em}
+.bar{background:#454a4d;height:15px;border-radius:2px;overflow:hidden;margin:19px 0 9px}
+.bar>div{height:100%;background:var(--orange)}
+.bar.blue>div{background:var(--ice)}
+.caption{font-size:16px;line-height:1.43;letter-spacing:-.012em}
+.divider{padding-top:19px;border-top:1px solid #43474a}
+.divider p+p{margin-top:7px}
+.intro{padding:34px 0 65px;display:grid;grid-template-columns:1fr 1fr;gap:7%}
+.intro p{font-size:18px;letter-spacing:-.016em}
+.chapter{border-top:1px solid var(--ink);padding:42px 0 64px}
+.number{color:var(--blue);margin-bottom:22px}
+.two{display:grid;grid-template-columns:1fr 1.1fr;gap:7%;align-items:start}
+.copy p+p,.story p+p{margin-top:14px}
+.copy ul{padding-left:1.24em}
+.copy li+li{margin-top:10px}
+.keyviz{margin:35px 0 0;border:1px solid var(--line);border-radius:13px;padding:30px;background:#fffefa}
+.keys{display:grid;grid-template-columns:.76fr 1fr 1fr;gap:5%;margin-top:30px}
+.keys div{border-left:1px solid var(--line);padding-left:18px}
+.keys div:first-child{border:0;padding:0}
+.keys strong{font-size:clamp(28px,3.3vw,48px);line-height:1.1;letter-spacing:-.045em;display:block;margin-bottom:8px}
+.keyviz .row,.experiment .row{flex-wrap:wrap}
+.timing{margin:25px 0 8px 0}
+.edits{position:relative;margin-left:0;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;margin:11px 0}
+.track{position:relative;width:100%;height:25px;background:repeating-linear-gradient(90deg,#ededeb,#ededeb 1px,transparent 1px,transparent 10%);box-shadow:inset 0 0 0 1px #ececeb}
+.track .span{position:absolute;height:100%;background:currentColor;opacity:.08}
+.track i{position:absolute;top:3px;bottom:3px;width:2px;background:currentColor;transform:translateX(-1px)}
+.scale{margin:0 0 17px 42px;display:flex;justify-content:space-between;font:12px var(--mono);color:var(--faint)}
+.tag{font:500 13px/1.3 var(--mono)}
+.holds{margin:23px 0 14px;padding:22px 0;border-block:1px solid var(--line)}
+.holds .track{height:32px;background:#e7e8e3}
+.block{background:currentColor;position:absolute;height:100%;top:0}
+.block span{color:white;position:absolute;top:6px;left:11px;font:600 14px/1.4 var(--mono)}
+.bignum{font-weight:630;font-size:clamp(48px,6vw,85px);line-height:1;letter-spacing:-.04em;margin:9px 0 16px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:9%;border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:38px 0 25px}
+.explain div{border-top:2px solid;padding-top:16px}
+.explain h3{font-size:21px;margin:8px 0 9px}
+.explain p{font-size:16px}
+.history{display:grid;grid-template-columns:180px 1fr;gap:19px;border-top:1px solid var(--line);padding:16px 0;align-items:baseline}
+.history time{font:600 14px var(--mono)}
+.histlist{margin:34px 0 21px}
+.history p{max-width:730px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;font-size:22px;font-weight:610;letter-spacing:-.025em;display:flex;gap:15px;padding:19px 0;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:24px;color:var(--blue)}
+details[open]>summary::after{content:"−"}
+details[open]>summary{color:var(--blue)}
+.story{margin-bottom:44px}
+.story p,.story ol,.story ul{max-width:80ch}
+.story p,.story ol,.story ul,.story pre{margin-bottom:18px}
+.story h3,.story h4{margin:35px 0 14px}
+.story h5{font-size:18px;margin:27px 0 10px}
+.story li+li{margin-top:8px}
+code,pre{font-family:var(--mono);font-size:.9em}
+code{overflow-wrap:anywhere}pre{padding:18px;background:#e9e9e3;overflow:auto}
+.tablewrap{overflow:auto;margin:20px 0 30px}
+table{border-collapse:collapse;font-size:15px;line-height:1.45;min-width:640px;width:100%;text-align:left}
+td,th{vertical-align:top;padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{min-width:120px;width:22%}
+th{border-color:var(--ink)}
+.download{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:26px}
+.download a{display:flex;align-items:baseline;gap:15px;justify-content:space-between;flex-wrap:wrap;padding:15px 0;border-top:1px solid var(--line);font-weight:590;text-decoration:none}
+.download a:hover{text-decoration:underline}
+.download small{font:12px var(--mono);color:var(--faint)}
+footer{padding:19px 0 40px;border-top:1px solid;display:flex;gap:22px;justify-content:space-between;align-items:baseline}
+@media(max-width:820px){
+  .hero,.two,.intro{grid-template-columns:1fr;gap:24px}
+  h1 br{display:none}h1{font-size:clamp(62px,10.5vw,88px);line-height:1}
+  .hero{padding:40px 0 32px}.hero .lead{max-width:640px}
+  .explain{grid-template-columns:1fr;gap:23px}
+  .mark{font-size:15px}nav{gap:15px}
+  .drag-grid{gap:30px}.history{grid-template-columns:119px 1fr}
+}
+@media(max-width:590px){
+  body{font-size:16px}main,header,footer{width:91%}
+  header{align-items:flex-start;flex-direction:column;gap:11px;padding:18px 0}
+  nav{width:100%;justify-content:space-between;gap:8px;font-size:13px}
+  .meta,.mono,.number{font-size:11px}
+  .drag-grid,.keys,.download{grid-template-columns:1fr;gap:20px}
+  .drag-grid{margin:24px 0}
+  .keys{gap:13px;grid-template-columns:1fr 1fr}
+  .keys div:first-child{grid-column:span 2}
+  .keys div{padding:10px 0 0;border-left:0;border-top:1px solid var(--line)}
+  .keys strong{font-size:30px}.keys .fine{font-size:13px}
+  .keyviz{padding:19px;margin-top:23px}
+  .modes{gap:4px}button{padding:10px;font-size:11px}
+  .experiment{padding:22px 17px}h1{font-size:clamp(56px,14.2vw,78px);max-width:6.7em}h1 br{display:block}
+  .lead{font-size:20px}.bar{margin-top:10px;height:12px}
+  .intro,.chapter{padding:27px 0 39px}.intro p{font-size:16px}
+  .history{grid-template-columns:1fr;gap:7px}.history time{color:var(--blue)}
+  summary{font-size:19px}
+  .ctrl{gap:16px}.bignum{font-size:43px}.caption{font-size:15px}
+  .download{gap:3px}.block span{font-size:12px;left:7px;top:8px}
+  footer{flex-wrap:wrap}td,th{padding:10px 13px 10px 0}
+}
+@media print{
+  body{font-size:11pt;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main,header,footer{width:100%}nav,.modes,.download{display:none}
+  .chapter,.intro{padding:22px 0}h1{font-size:58px}h2{font-size:32px}
+  .keyviz,.experiment,.history,.holds,tr,.ctrl,figure{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  table{min-width:0;font-size:9pt}.tablewrap{overflow:visible}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="mark"><svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true"><path fill="#1745d8" d="M1 1 24 16l-10 1 5 11-5 2-5-11-7 7z"/><path fill="#c34313" d="m43 33-23-15 10-1-5-11 5-2 5 11 7-7z"/></svg>Many Skydives <span class="meta">/ Research</span></div>
+<nav aria-label="Contents"><a href="#drag">Motion</a><a href="#keys">Focus</a><a href="#research">History</a><a href="#files">Data &amp; code</a></nav>
+</header>
+<main>
+<section class="hero">
+<div><div class="meta">macOS &nbsp; / &nbsp; December 2026</div><h1>Who gets<br> the <em>pointer?</em></h1></div>
+<div><p class="lead">Two AI agents played a duet on one Mac. Then we asked them to draw two straight lines.</p>
+<p>The lines looked right. The person watching saw the pointer jump across the screen. It took two measurements to explain how both could be true.</p></div>
+</section>
+<section id="drag" class="experiment" aria-label="Live drag trials">
+<div class="row"><div class="meta">Live &nbsp; / &nbsp; Direct Browser 1.10</div>
+<div class="modes" role="group" aria-label="Choose strokes">
+<button data-drag="0" aria-pressed="false">Solo</button><button data-drag="1" aria-pressed="false">Pair 1</button><button data-drag="2" aria-pressed="true">Pair 2</button><button data-drag="3" aria-pressed="false">Both pairs</button>
+</div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="drag-grid">
+<div><p class="label">Before filtering · outside assigned page</p><p class="stat" id="statIn"><b>159</b> <span>/ 322</span></p>
+<div class="bar" aria-hidden="true"><div id="barIn" style="width:49.38%"></div></div>
+<p id="msgIn" class="caption">49.4% of incoming drag samples were outside.</p></div>
+<div><p class="label">After routing · delivered moves on guide</p><p class="stat blue" id="statOut"><b>21</b> <span>/ 21</span></p>
+<div class="bar blue" aria-hidden="true"><div id="barOut" style="width:100%"></div></div>
+<p id="msgOut" class="caption">Every move the pages received was on the guide.</p></div>
+</div>
+<div class="divider"><p id="hold" class="caption">A3 + B2 &nbsp;·&nbsp; 6.785 seconds held together &nbsp;·&nbsp; no browser focus gains during overlap</p>
+<p class="fine">Counts cover complete strokes, including solo portions. The bars use different denominators. The browser can drop or combine samples before dispatch. We did not save the live coordinates.</p></div>
+</div>
+</section>
+<div class="intro"><p><strong>We scored the wrong thing.</strong> The test originally checked the finished lines. It rewarded a clean drawing even when incoming motion left the assigned page.</p>
+<p><strong>The challenge is still open.</strong> Both agents could keep a button down. Neither paired trial met our requirement for two independent, continuous paths.</p></div>
+<section id="keys" class="chapter">
+<div class="number">01 &nbsp; / &nbsp; Focus</div>
+<div class="two">
+<h2>One key window.<br>Two active pages.</h2>
+<div class="copy">
+<p>When the last person to click gets the next letter, two participants can type into the wrong field. On macOS, <a href="https://developer.apple.com/design/human-interface-guidelines/windows">only one window holds native keyboard focus</a>.</p>
+<p>We built a browser that checks which Skydive process sent each supported action. It routes that action to the assigned page. Both pages can act focused while the Mac keeps one key window.</p>
+</div></div>
+<figure class="keyviz">
+<div class="row">
+<div class="meta">Live &nbsp; / &nbsp; Direct Browser 1.7</div>
+<div class="modes" role="group" aria-label="Mac focus during typing">
+<button data-key="0" aria-pressed="false">Both behind</button><button data-key="1" aria-pressed="false">A toolbar</button><button data-key="2" aria-pressed="true">B toolbar</button>
+</div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="keys">
+<div><strong id="received">36 via B</strong><p class="fine">Native receiver</p></div>
+<div><strong class="a" id="keyA">17 to A</strong><p class="fine" id="whoA">Profile 1 · 16 edits + Tab</p></div>
+<div><strong class="b" id="keyB">19 to B</strong><p class="fine" id="whoB">Profile 2 · 18 edits + Tab</p></div>
+</div>
+<div class="timing" id="editChart" aria-hidden="true"></div>
+<p id="keySummary" class="caption">All 4 fields matched. Edit spans overlapped for 7.938 seconds.</p>
+</div>
+<figcaption class="fine">Each tick is a page edit. Shading spans the first to the last edit, including pauses. Nearby ticks can overlap. Neither browser gained focus during input.</figcaption>
+</figure>
+<p class="fine" style="margin-top:15px">Three completed runs, 12 matching fields, 55 of 108 actions redirected. One additional startup attempt produced no browser input. We used local practice forms.</p>
+</section>
+<section class="chapter" id="music">
+<div class="number">02 &nbsp; / &nbsp; The duet</div>
+<div class="two">
+<div><h2>Two held keys.<br>Two releases.</h2>
+<div class="holds">
+<div class="edits"><span class="dotA">A</span><div class="track a"><div class="block" style="left:0;width:100%"><span>6.018 s</span></div></div></div>
+<div class="edits"><span class="dotB">B</span><div class="track b"><div class="block" style="left:30.89%;width:67.02%"><span>4.033 s</span></div></div></div>
+<p class="fine" style="margin-top:14px">First overlapping Shift holds · Direct Browser 1.6</p>
+</div>
+<p class="fine">Key durations come from the hold timers. The event timestamps can differ by one millisecond.</p></div>
+<div class="copy"><p>In the <a href="https://playtime.sh/vayu">VĀYU</a> instrument, Shift controls breath. With B’s toolbar in front, both agents held Shift through B. The browser sent each hold to its own scene.</p>
+<p>The first overlap lasted <strong>4.033 seconds</strong>. B released and A continued for 125 milliseconds. In another overlap, A released first. B continued for 367 milliseconds.</p>
+<p>In an earlier touch performance, both pages signaled audio for about 14 seconds. Those are browser readings. The Shift test measured key state and breath.</p></div>
+</div></section>
+<section class="chapter" id="design">
+<div class="number">03 &nbsp; / &nbsp; Architecture</div>
+<div class="two"><h2>Why ship a browser?</h2>
+<div class="copy"><p>Two sessions let both agents reply at once. The browser gives each one a place to act. Our Mac prototype uses the same installed, unmodified Skydive app and one account.</p></div></div>
+<div class="explain">
+<div><span class="meta">01 / Swift</span><h3>Separate the sessions</h3><p>The launcher gives the second process a different local profile. The agents share a desktop. They have separate local session records.</p></div>
+<div><span class="meta">02 / AppKit</span><h3>Identify the sender</h3><p>A native module reads the source process ID of events that reach this app. A valid first press pairs each source with a window.</p></div>
+<div><span class="meta">03 / Chromium</span><h3>Target the page</h3><p>Two windows hold separate tabs, cookies, page focus and pressed controls. The browser sends supported actions to their assigned pages.</p></div>
+</div>
+<div class="two">
+<p class="fine">The optional Accessibility helpers move the Skydive panels and send fixed test prompts. The input module uses a local event monitor. It cannot reroute an event delivered only to another app.</p>
+<p class="fine">This profile workaround depends on undocumented behavior. We have not established simultaneous voice, general desktop isolation or uninterrupted human typing alongside Skydive.</p>
+</div></section>
+<section class="chapter" id="control">
+<div class="number">04 &nbsp; / &nbsp; A separate control experiment</div>
+<div class="two"><div><h2>What if we name the target first?</h2>
+<div class="ctrl"><div><div class="bignum a" id="cleanCount">208</div><p class="fine">of 208 planned points matched in four trials.</p></div>
+<div><div class="bignum b" id="badCount">2</div><p class="fine">of 2 intentional errors caught in a fifth trial.</p></div></div></div>
+<div class="copy"><p>We used <a href="https://playwright.dev/docs/pages">Playwright</a> to send known paths directly to two local Chromium pages. The paths had different pauses and a sharp turn. Each page kept its own button and Shift state.</p><p>Then we deliberately swapped a point on each path. The presses and releases still looked right. The path check caught both errors.</p>
+<p><strong>This was a headless test with generated input.</strong> It took the Mac desktop and Skydive out of the experiment. It shows what explicit targeting can do. We have no equivalent source of intended coordinates from the two live agents.</p></div></div>
+</section>
+<section id="research" class="chapter">
+<div class="number">05 &nbsp; / &nbsp; Selected history</div>
+<div class="two"><h2>We’ve shared screens for a long time.</h2><p>Researchers have been separating pointing, typing and permission to act for decades. Today, one of the participants can be software. Where should the separation happen?</p></div>
+<div class="histlist">
+<div class="history"><time>1968</time><p><a href="https://dougengelbart.org/pubs/video/fjcc68/Englebart%27s-1968-Transcription.html">Engelbart’s demo</a> gave a remote colleague a second marker. One participant kept control of the editor.</p></div>
+<div class="history"><time>1991–1999</time><p><a href="https://doi.org/10.1145/120782.120791">MMM</a> kept state for each user. <a href="https://www.cs.umd.edu/~bederson/images/pubs_pdfs/p286-stewart.pdf">Single Display Groupware</a> described people working together around one computer.</p></div>
+<div class="history"><time>2004–2005</time><p><a href="https://grouplab.cpsc.ucalgary.ca/grouplab/uploads/Publications/Publications/2004-SDGToolkitVideo.CSCW.pdf">SDGToolkit</a> and <a href="https://icculus.org/manymouse/">ManyMouse</a> let applications distinguish physical input sources. Games and researchers used that distinction.</p></div>
+<div class="history"><time>Window systems</time><p><a href="https://www.x.org/Development/Documentation/MPX/">Multi-Pointer X</a> paired virtual pointers with keyboards. Each pair could have its own cursor and focus.</p></div>
+<div class="history"><time>2012</time><p><a href="https://doi.org/10.1145/2305484.2305508">Schmid and colleagues</a> addressed multiple simultaneous pointers and focus points on third-party web pages.</p></div>
+<div class="history"><time>2026</time><p><a href="https://openai.com/index/codex-for-almost-everything/">Codex</a> describes parallel background computer use on a Mac. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows">Skydive</a> can pause when a human types or moves a mouse. The choice of controller matters.</p></div>
+</div>
+<details id="history"><summary>Earlier projects, current alternatives and sources</summary><div class="story">@@history@@</div></details>
+<details id="methods"><summary>Experiment log, limitations and replication protocol</summary><div class="story">@@methods@@</div></details>
+</section>
+<section id="files" class="chapter">
+<div class="number">06 &nbsp; / &nbsp; Open challenge</div>
+<div class="two"><h2>Can both paths stay true while I keep working?</h2><div class="copy"><p>Start two different paths. Pause one while the other turns. Release one and let the other continue. Reverse the roles. Give a person a way to stop each action.</p>
+<p>Show what the controller requested, what the browser received and what the page did. Mark the parts you cannot see.</p><p><a href="https://github.com/tanish2k/many-skydives">Build the Mac prototype on GitHub ↗</a></p></div></div>
+<div class="download">
+<div><a href="data/observations.json">Live observations ↓ <small>JSON</small></a><a href="verify.py">Verify the measurements ↓ <small>Python 3</small></a></div>
+<div><a href="data/control.json">Headless results ↓ <small>JSON</small></a><a href="control.cjs">Run the control ↓ <small>Node + Playwright</small></a></div>
+</div>
+<p class="fine" style="margin-top:18px">For the checker, put both JSON files in a <code>data</code> folder beside <code>verify.py</code>. Run <code>python3 verify.py</code>. The control needs Playwright and Chromium. See <a href="#methods">methods</a> for details.</p>
+</section>
+</main>
+<footer><p class="fine">Independent research preview · One M4 Mac mini · macOS 26.1 · No affiliation with OpenAI · <a href="https://github.com/tanish2k/many-skydives">Source on GitHub ↗</a></p><a href="#top">Back to top ↑</a></footer>
+<script>
+'use strict'
+const live=@@live@@
+const control=@@control@@
+const byId=id=>document.getElementById(id)
+const setText=(id,text)=>{byId(id).textContent=text}
+const percent=(n,total)=>(100*n/total).toFixed(1)+'%'
+function choose(kind,fn,initial){
+  const buttons=document.querySelectorAll('[data-'+kind+']')
+  function update(index){
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[kind]===index)))
+    fn(index)
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>update(+b.dataset[kind])))
+  update(initial)
+}
+function drag(index){
+  const sets=[['A1','B3'],['A2','B1'],['A3','B2'],['A2','B1','A3','B2']]
+  const strokes=live.drag.strokes.filter(s=>sets[index].includes(s.stroke))
+  const count=k=>strokes.reduce((n,s)=>n+s[k],0)
+  const total=count('tagged'),outside=count('outside'),delivered=count('seen'),off=count('offGuide')
+  for(const [key,n,d] of [['In',outside,total],['Out',delivered-off,delivered]]){
+    byId('stat'+key).innerHTML='<b>'+n+'</b> <span>/ '+d+'</span>'
+    byId('bar'+key).style.width=percent(n,d)
+  }
+  setText('msgIn',percent(outside,total)+' of incoming drag samples were outside.')
+  setText('msgOut',off?'One delivered move went off the guide.':'Every move the pages received was on the guide.')
+  let ms=0
+  for(const a of strokes.filter(s=>s.stroke[0]==='A'))for(const b of strokes.filter(s=>s.stroke[0]==='B')){
+    ms+=Math.max(0,Math.min(a.endMs,b.endMs)-Math.max(a.startMs,b.startMs))
+  }
+  setText('hold',ms?(index===3?'Both pairs':sets[index].join(' + '))+'  ·  '+(ms/1000).toFixed(3)+' seconds held together  ·  no browser focus gains during overlap':'A1 and B3  ·  two separate solo strokes  ·  one browser focus gain during A1')
+}
+function keys(index){
+  const run=live.forms.runs[index]
+  const total=Math.max(...run.pages.flatMap(p=>p.editMs))
+  setText('received',run.pages.reduce((s,p)=>s+p.actions,0)+' via '+run.receiver)
+  const chart=byId('editChart')
+  chart.replaceChildren()
+  for(const p of run.pages){
+    setText('key'+p.side,p.actions+' to '+p.side)
+    setText('who'+p.side,'Profile '+p.profile+' · '+p.editMs.length+' edits + Tab')
+    const row=document.createElement('div')
+    row.className='edits'
+    const t=p.editMs, last=t[t.length-1]
+    const span='<span class="span" style="left:'+t[0]*100/total+'%;width:'+(last-t[0])*100/total+'%"></span>'
+    const ticks=t.map(n=>'<i style="left:'+n*100/total+'%"></i>').join('')
+    row.innerHTML='<span class="dot'+p.side+'">'+p.side+'</span><div class="track '+p.side.toLowerCase()+'">'+span+ticks+'</div>'
+    chart.append(row)
+  }
+  const scale=document.createElement('div')
+  scale.className='scale'
+  scale.innerHTML='<span>0 s</span><span>'+(total/2000).toFixed(2)+' s</span><span>'+(total/1000).toFixed(3)+' s</span>'
+  chart.append(scale)
+  setText('keySummary','All 4 fields matched. Edit spans overlapped for '+(run.overlapMs/1000).toFixed(3)+' seconds.')
+}
+choose('drag',drag,2)
+choose('key',keys,2)
+setText('cleanCount',control.trials.filter(t=>t.condition==='direct').flatMap(t=>t.pages).reduce((s,x)=>s+x.moves-x.wrong,0))
+setText('badCount',control.trials.filter(t=>t.condition==='intentional error').flatMap(t=>t.pages).reduce((s,x)=>s+x.wrong,0))
+function reveal(){
+ const target=byId(location.hash.slice(1))
+ if(target&&target.tagName==='DETAILS'){target.open=true;target.scrollIntoView()}
+}
+addEventListener('hashchange',reveal)
+document.querySelectorAll('a[href="#methods"]').forEach(link=>link.addEventListener('click',()=>{byId('methods').open=true}))
+reveal()
+</script>
+</body>
+</html>

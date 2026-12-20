@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+:root{font:16px -apple-system,BlinkMacSystemFont,sans-serif;color:#182b3e;--ink:#094fb9;--pale:#e9f2ff;--ring:#bdd6ff;--wash:#f4f8ff}
+.sideB{--ink:#a73d08;--pale:#fff0e6;--ring:#ffd6b9;--wash:#fff8f3}
+body{margin:0;background:var(--wash);min-height:100vh;display:grid;place-items:center;padding:30px}
+main{width:min(590px,100%);margin:auto}
+header,header strong,footer,label,label span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:14px;color:var(--ink)}
+header b{font-size:18px;color:white;background:var(--ink);border-radius:10px;display:grid;width:36px;height:36px;place-items:center}
+header span{letter-spacing:.09em;font-weight:650;text-transform:uppercase;font-size:11px}
+h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.042em;font-weight:675;margin:30px 0 7px}
+p{margin:0 0 26px;color:#465e71;line-height:1.45}
+section{padding:28px;background:white;border:1px solid #11273d20;border-radius:20px;box-shadow:0 12px 36px #16395808}
+label{margin:0 0 9px;font-weight:650}
+label span{font-size:13px;font-weight:450;color:#526578}
+code{padding:4px 8px;border-radius:6px;background:var(--pale);color:var(--ink);font:600 14px ui-monospace,monospace}
+input,textarea{font:500 22px/1.42 -apple-system,BlinkMacSystemFont,sans-serif;border:1.5px solid #bccbd9;color:#112d40;border-radius:10px;width:100%;outline:none;padding:12px 15px;resize:none;display:block;caret-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#788997;font-weight:400;font-size:18px}
+input{margin-bottom:23px}
+input:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
+.matched{background:#f1fbf6;border-color:#70c4a7}
+footer{margin:20px 2px 12px;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+footer span{font-size:14px;color:#465e71}
+aside{font-size:13px;color:#516476;margin-left:2px}
+main.pass footer strong{color:#00664e}
+@media(max-height:590px){body{padding:14px}h1{margin:12px 0 4px;font-size:30px}section{padding:15px}input,textarea{padding:6px 9px;font-size:18px}p,input{margin-bottom:10px}footer{margin:10px 0}aside{display:none}}
+@media(max-height:420px){header,p{display:none}body{padding:7px 20px}h1{margin:4px 0 9px;font-size:24px}label{margin-bottom:5px}}

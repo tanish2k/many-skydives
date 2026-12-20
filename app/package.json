@@ -1,0 +1,7 @@
+{
+  "name":"direct-browser",
+  "productName":"Direct Browser",
+  "version":"1.10.1",
+  "main":"entry.cjs",
+  "private":true
+}

@@ -1,0 +1,16 @@
+{
+  "name": "many-skydives",
+  "version": "1.10.1",
+  "description": "Direct Browser and local tests for a macOS study of concurrent input",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "make build",
+    "test": "node --test test/*.test.cjs",
+    "test:typing": "electron test/typing-renderers.cjs",
+    "test:tabs": "electron test/tabs-renderers.cjs --packaged",
+    "test:rehearsal": "electron test/tabs-renderers.cjs --packaged --rehearsal",
+    "test:storage": "node test/website-restart.cjs --packaged"
+  },
+  "devDependencies": { "electron": "45.7.0" }
+}

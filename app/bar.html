@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Direct Browser</title>
+<link rel="stylesheet" href="bar.css">
+</head>
+<body class="demo">
+<div id="strip">
+<div id="letter">A</div>
+<button id="prev-tab" class="strip-icon" aria-label="Previous tab" title="Previous tab (Control Shift Tab)" hidden><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<div id="tabs" role="tablist" aria-label="Open tabs"></div>
+<button id="next-tab" class="strip-icon" aria-label="Next tab" title="Next tab (Control Tab)" hidden><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+<button id="new-tab" class="strip-icon" aria-label="New tab" title="New tab (⌘T)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="signals">
+  <span id="tabCount" hidden></span>
+  <span id="keyState" role="status" hidden></span>
+  <span id="audioState" title="Chromium reports audio in this tab" hidden>Audio</span>
+</div>
+</div>
+<header>
+<nav>
+<button id="back" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+<button id="forward" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+<button id="reload" title="Reload this tab" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8 M20 4v6h-6"/></svg></button>
+</nav>
+<form><input type="text" aria-label="Website address" id="address" spellcheck="false" autocomplete="off" placeholder="Enter an HTTPS address"></form>
+<span id="playKeys" hidden title="This Skydive controls the instrument keys in this window regardless of which browser is in front."></span>
+<button id="home" title="Open VĀYU">VĀYU</button>
+<button id="typing" hidden aria-pressed="false" title="Allow the assigned Skydive to type in this page after its own click. Full navigation clears this permission.">Typing off</button>
+<button id="shift" hidden aria-pressed="false" title="Hold to send Shift to this instrument. Green means the page received it."><span id="key">⇧ Shift</span><span id="air"></span></button>
+<button id="stop" title="Release input and disarm typing until the next click. Escape stops both windows.">Stop A</button>
+</header>
+<section>
+<span id="source" title="The Skydive session assigned to this window">Waiting for Skydive</span>
+<span id="phase" role="status">Loading</span>
+<div id="sound" title="Sound reported by Chromium"><i></i><span>Quiet</span></div>
+<div class="spacer"></div>
+<span id="typed" hidden></span>
+<span class="stat virtual" title="Longest time both virtual buttons stayed down"><span>Both held</span> <b id="overlap">0.0 s</b></span>
+<span class="stat" id="stageStat" title="Longest time both instruments kept a touch from the two virtual pointers" hidden><span>Both on stage</span> <b id="stage">0.0 s</b></span>
+<span class="stat audio" id="duetStat" title="Time both VĀYU pages reported audio, including keyboard play" hidden><span>Both audible</span> <b id="both">0.0 s</b></span>
+<button id="reset" title="Clear the counters when both pointers are up">Reset</button>
+</section>
+<output id="notice" hidden></output>
+<script src="bar.js"></script>
+</body></html>

@@ -1,0 +1,103 @@
+{
+  "mode": "Synthetic, offline, two pages in one headless Chromium context per trial",
+  "chromium": "145.0.7632.6",
+  "playwright": "1.62.1",
+  "node": "v22.23.1",
+  "trials": [
+    {
+      "condition": "direct",
+      "firstDown": "A",
+      "firstUp": "A",
+      "pages": [
+        {
+          "page": "A",
+          "moves": 24,
+          "wrong": 0
+        },
+        {
+          "page": "B",
+          "moves": 28,
+          "wrong": 0
+        }
+      ],
+      "independentRelease": true,
+      "matchedFields": 4
+    },
+    {
+      "condition": "direct",
+      "firstDown": "A",
+      "firstUp": "B",
+      "pages": [
+        {
+          "page": "A",
+          "moves": 28,
+          "wrong": 0
+        },
+        {
+          "page": "B",
+          "moves": 24,
+          "wrong": 0
+        }
+      ],
+      "independentRelease": true,
+      "matchedFields": 4
+    },
+    {
+      "condition": "direct",
+      "firstDown": "B",
+      "firstUp": "A",
+      "pages": [
+        {
+          "page": "A",
+          "moves": 24,
+          "wrong": 0
+        },
+        {
+          "page": "B",
+          "moves": 28,
+          "wrong": 0
+        }
+      ],
+      "independentRelease": true,
+      "matchedFields": 4
+    },
+    {
+      "condition": "direct",
+      "firstDown": "B",
+      "firstUp": "B",
+      "pages": [
+        {
+          "page": "A",
+          "moves": 28,
+          "wrong": 0
+        },
+        {
+          "page": "B",
+          "moves": 24,
+          "wrong": 0
+        }
+      ],
+      "independentRelease": true,
+      "matchedFields": 4
+    },
+    {
+      "condition": "intentional error",
+      "firstDown": "A",
+      "firstUp": "B",
+      "pages": [
+        {
+          "page": "A",
+          "moves": 28,
+          "wrong": 1
+        },
+        {
+          "page": "B",
+          "moves": 24,
+          "wrong": 1
+        }
+      ],
+      "independentRelease": true,
+      "matchedFields": 4
+    }
+  ]
+}

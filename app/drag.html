@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drag test %SIDE%</title>
+<link rel="stylesheet" href="drag.css">
+</head>
+<body class="%SIDE%">
+<main>
+ <header>
+  <div><span class="eyebrow">Direct Browser &nbsp; / &nbsp; %SIDE%</span>
+  <h1>Drag straight down</h1></div>
+  <div class="score"><strong id="streak">0</strong><span>guide matches</span></div>
+ </header>
+ <div id="pad">
+  <div class="guide"></div>
+  <div class="point" id="start"><span>Start</span></div>
+  <div class="point" id="end"><span>Finish</span></div>
+  <div id="readout">
+   <div id="status" role="status">Ready</div>
+   <b id="overlap">0.0 s</b><span>together</span>
+   <div id="rule">Hold together for 0.5 s.<br>Make at least 3 moves.<br>Check incoming motion too.</div>
+  </div>
+  <canvas aria-label="Drag from Start to Finish in %SIDE%"></canvas>
+ </div>
+ <footer>
+  <div><b id="raw">0</b> drags in</div>
+  <div><b id="sent">0</b> sent</div>
+  <div><b id="seen">0</b> seen</div>
+  <div><b id="extra">0</b> extra</div>
+  <div id="protection"><b id="blocked">0</b> filtered</div>
+ </footer>
+ <aside id="detail">Waiting for Skydive %SIDE%. Start a new stroke to clear the line.</aside>
+</main>
+</body>
+</html>
